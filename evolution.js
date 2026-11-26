@@ -54,7 +54,7 @@ need(30);tx('Avant : '+r.name+' · Maintenant : '+(S.site&&S.site.n||'audit ouve
 if(c.C){const C=c.C,a=['seo','co','ux'].map(k=>sc(r.D,k)),b=['seo','co','ux'].map(k=>sc(S,k)),LB=['SEO','Contenu','UX'];need(200);
 const R0=70,cx0=M+CW/2,cy0=c.y+R0+22,A=[-90,30,150].map(x=>x*Math.PI/180),pt=(i,rr)=>[cx0+Math.cos(A[i])*rr,cy0+Math.sin(A[i])*rr];
 [.25,.5,.75,1].forEach(g=>{for(let i=0;i<3;i++){const p=pt(i,R0*g),q=pt((i+1)%3,R0*g);ln(p[0],p[1],q[0],q[1],C.bd,.7)}});A.forEach((_,i)=>{const p=pt(i,R0);ln(cx0,cy0,p[0],p[1],C.bd,.7)});
-const dpA=a.map((v,i)=>pt(i,R0*Math.max(.04,(v||0)/100))),dpB=b.map((v,i)=>pt(i,R0*Math.max(.04,(v||0)/100))),OR='0.85 0.45 0.1';
+const dpA=a.map((v,i)=>pt(i,R0*Math.max(.04,(v||0)/100))),dpB=b.map((v,i)=>pt(i,R0*Math.max(.04,(v||0)/100))),OR='0.706 0.325 0.035';
 poly(dpB,C.soft);dpA.forEach((p,i)=>{const q=dpA[(i+1)%3];ln(p[0],p[1],q[0],q[1],OR,1.4)});dpA.forEach(p=>circ(p[0],p[1],2.6,{f:OR}));dpB.forEach((p,i)=>{const q=dpB[(i+1)%3];ln(p[0],p[1],q[0],q[1],C.bl,1.8)});dpB.forEach(p=>circ(p[0],p[1],3,{f:C.bl}));
 LB.forEach((l,i)=>{const p=pt(i,R0+14),co=Math.cos(A[i]),t=l+' '+f0(a[i])+' > '+f0(b[i]),yy=p[1]+(i==0?-4:12);Math.abs(co)<.25?txc(t,p[0],yy,8.5,{b:1}):co>0?tx(t,p[0]-4,yy,8.5,{b:1}):txr(t,p[0]+4,yy,8.5,{b:1})});
 c.y+=R0*1.5+58;ln(M,c.y-4,M+14,c.y-4,OR,2.4);tx('Avant',M+18,c.y,8,{c:C.lt});ln(M+70,c.y-4,M+84,c.y-4,C.bl,2.4);tx('Maintenant',M+88,c.y,8,{c:C.lt});c.y+=16}

@@ -26,7 +26,7 @@ function pdfLogo(EVI,jpgDim){const l=cfg().logo;if(!l)return;try{const bin=atob(
 function accent(C,G,hx){const c=cfg().color;if(!c)return;const t=a=>hx(mix(c,'#FFFFFF',a));C.bl=hx(c.slice(1));C.db=hx(mix(c,'#000000',.25));C.soft=t(.82);G.bl.t=t(.9);G.bl.a=C.bl;G.am.t=t(.82);G.am.a=C.db;G.vi.t=t(.9);G.vi.a=C.bl;G.gr.t=t(.93);G.gr.a=hx(mix(c,'#FFFFFF',.35))}
 /* Section « Synthèse » du PDF */
 function pdfSyn(c){const{sect,need,tx,blk,hg,notes,table,empty,M,CW,G}=c,cf=cfg(),rv=resolved();sect('syn','Synthèse','Rapport');
-if(cf.intro){const h=hg(cf.intro,CW,10);need(h+16);blk(cf.intro,M,c.y,CW,10,{c:'0.2 0.2 0.2'});c.y+=h+16}
+if(cf.intro){const h=hg(cf.intro,CW,10);need(h+16);blk(cf.intro,M,c.y,CW,10,{c:c.C.mu});c.y+=h+16}
 const kf=keyFindings();need(40);tx('LES CONSTATS CLÉS',M,c.y+8,8,{b:1,c:c.C.bl});c.y+=22;
 if(!kf.list.length)empty('Aucun constat renseigné.');else notes(kf.list.map(z=>({t:z.sec+' · '+z.t,x:z.x})),G.vi,1);
 const fa=firstActions();if(fa.length){c.y+=6;need(60);tx('PREMIÈRES ACTIONS',M,c.y+8,8,{b:1,c:c.C.bl});c.y+=22;

@@ -110,7 +110,7 @@ sect('bp','Personnalité de marque');if(!modes().some(x=>n(x.id))){empty('Aucun 
 need(270);const R0=78,cx0=M+CW/2,cy0=c.y+R0+28,A=AX.map((_,i)=>(-90+i*60)*Math.PI/180),pt=(i,r)=>[cx0+Math.cos(A[i])*r,cy0+Math.sin(A[i])*r];
 [.25,.5,.75,1].forEach(g=>{for(let i=0;i<6;i++){const a=pt(i,R0*g),b=pt((i+1)%6,R0*g);ln(a[0],a[1],b[0],b[1],C.bd,.7)}});
 AX.forEach((_,i)=>{const p=pt(i,R0);ln(cx0,cy0,p[0],p[1],C.bd,.7)});
-const ms=modes().filter(x=>n(x.id)),COL={rw:'0.85 0.45 0.1',rc0:'0.2 0.4 0.85',rc1:'0.55 0.3 0.75',rc2:'0.1 0.6 0.6',rc3:'0.45 0.45 0.45'},dpP=AX.map((_,i)=>pt(i,R0*fr(i,'p')));
+const ms=modes().filter(x=>n(x.id)),COL={rw:'0.706 0.325 0.035',rc0:'0.125 0.494 0.871',rc1:'0 0.145 0.6',rc2:'0.31 0.627 0.933',rc3:'0.227 0.29 0.478'},dpP=AX.map((_,i)=>pt(i,R0*fr(i,'p')));
 if(n('p'))poly(dpP,C.soft);
 [...ms.filter(x=>x.id!='p'&&x.id!='w'),...ms.filter(x=>x.id=='w')].forEach(x=>{const dp=AX.map((_,i)=>pt(i,R0*fr(i,x.id))),col=COL[x.k];dp.forEach((p,i)=>{const q=dp[(i+1)%6];ln(p[0],p[1],q[0],q[1],col,1.2)});dp.forEach(p=>circ(p[0],p[1],2.4,{f:col}))});
 if(n('p')){const dp=dpP;dp.forEach((p,i)=>{const q=dp[(i+1)%6];ln(p[0],p[1],q[0],q[1],C.bl,1.6)});dp.forEach((p,i)=>circ(p[0],p[1],3,{f:val(i,'p')==null?C.lt:C.bl}))}
@@ -123,10 +123,10 @@ if(g){const t='Cohérence entre personnalité voulue et perçue : '+g.pct+' % ('
 const d=dom(n('p')?'p':ms[0].id);
 if(d.length){const w=CW-40,B=d.map(x=>{const ps=[['Positionnement',x.p],['Ton de voix',x.t]],hh=hg(x.h,w,12,{b:1});return{x,ps,hh,H:16+hh+6+14+hg(x.d,w,9.2)+10+ps.reduce((s,q)=>s+14+hg(q[1],w,9.2)+8,0)+6}});
 need(22+B[0].H+12);tx('TRAITS DOMINANTS · '+mname(n('p')?'p':ms[0].id).toUpperCase(),M,c.y+8,8,{b:1,c:C.bl});c.y+=22;
-B.forEach(({x,ps,hh,H})=>{need(H+12);const t0=c.y;gc(M,t0,CW,H,G.vi,8);let yy=t0+16;yy+=blk(x.h,M+20,yy,w,12,{b:1})+6;tx('Archétype : '+x.a,M+20,yy+9,9,{b:1,c:C.db});yy+=14;yy+=blk(x.d,M+20,yy,w,9.2,{c:'0.2 0.2 0.2'})+10;
-ps.forEach(q=>{tx(q[0],M+20,yy+8,8.5,{b:1,c:C.lt});yy+=14;yy+=blk(q[1],M+20,yy,w,9.2,{c:'0.2 0.2 0.2'})+8});c.y=t0+H+12})}
+B.forEach(({x,ps,hh,H})=>{need(H+12);const t0=c.y;gc(M,t0,CW,H,G.vi,8);let yy=t0+16;yy+=blk(x.h,M+20,yy,w,12,{b:1})+6;tx('Archétype : '+x.a,M+20,yy+9,9,{b:1,c:C.db});yy+=14;yy+=blk(x.d,M+20,yy,w,9.2,{c:C.mu})+10;
+ps.forEach(q=>{tx(q[0],M+20,yy+8,8.5,{b:1,c:C.lt});yy+=14;yy+=blk(q[1],M+20,yy,w,9.2,{c:C.mu})+8});c.y=t0+H+12})}
 const ob=String((S.bp||{}).x||'').trim();
-if(ob){const w=CW-40,h=34+hg(ob,w,9.2);need(h+12);gc(M,c.y,CW,h,G.ne,8);tx('Observations',M+20,c.y+20,10,{b:1});blk(ob,M+20,c.y+26,w,9.2,{c:'0.2 0.2 0.2'});c.y+=h+12}}
+if(ob){const w=CW-40,h=34+hg(ob,w,9.2);need(h+12);gc(M,c.y,CW,h,G.ne,8);tx('Observations',M+20,c.y+20,10,{b:1});blk(ob,M+20,c.y+26,w,9.2,{c:C.mu});c.y+=h+12}}
 
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.bpi===undefined)return;const f=t.files&&t.files[0];t.value='';if(!f)return;f.text().then(x=>{try{importAnswer(x)}catch(err){const er=document.getElementById('bpImpErr');if(er)er.textContent=err.message}})});
 window.BP={qHTML,parseAnswer,importAnswer,n:()=>n('p'),page,pdf,dom,register,gap,val,AX,PR,fr};

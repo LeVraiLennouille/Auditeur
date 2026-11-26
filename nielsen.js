@@ -37,11 +37,11 @@ let add=0,had=0;H.forEach((h,i)=>{const v=sv(i);if(v==null||v<2)return;const pre
 if(S.pr.some(z=>z.src=='nl'&&String(z.t).startsWith(pre))){had++;return}S.pr.push({t,i:String(v),e:'',src:'nl',o:'',d:'',st:'todo'});add++});
 save();b.textContent=add?add+' action(s) ajoutée(s) ✓':'Déjà présentes dans la priorisation';setTimeout(()=>{if(b.isConnected)b.textContent='Envoyer vers la priorisation'+(stats().todo?' ('+stats().todo+')':'')},2500)});
 
-function pdf(c){const{sect,need,tx,blk,hg,table,empty,M,CW,noteEv,evOf}=c;
+function pdf(c){const{sect,need,tx,blk,hg,table,empty,M,CW,noteEv,evOf}=c,C={mu:'0.227 0.290 0.478'};
 sect('nl','Heuristiques de Nielsen');const st=stats();if(!st.n){empty('Aucune heuristique évaluée.');return}
 need(30);tx('Gravité moyenne : '+f1(st.avg)+' / 4 · '+st.n+' heuristique(s) évaluée(s) sur 10',M,c.y+10,10,{b:1});c.y+=26;
 table(['Heuristique','Gravité'],H.map((h,i)=>[(i+1)+'. '+h[0],sv(i)==null?'Non évalué':sv(i)+' · '+SL[sv(i)]]),{w:[CW-190,190]});
-H.forEach((h,i)=>{const z={t:(i+1)+'. '+h[0],x:nt(i),ev:evs(i)};if(evOf(z).length){need(300);noteEv(z);return}if(!nt(i))return;const w=CW-20,hh=14+hg(nt(i),w,9.2)+8;need(hh+4);tx(z.t,M+10,c.y+10,9.5,{b:1});c.y+=14;c.y+=blk(nt(i),M+10,c.y,w,9.2,{c:'0.2 0.2 0.2'})+8})}
+H.forEach((h,i)=>{const z={t:(i+1)+'. '+h[0],x:nt(i),ev:evs(i)};if(evOf(z).length){need(300);noteEv(z);return}if(!nt(i))return;const w=CW-20,hh=14+hg(nt(i),w,9.2)+8;need(hh+4);tx(z.t,M+10,c.y+10,9.5,{b:1});c.y+=14;c.y+=blk(nt(i),M+10,c.y,w,9.2,{c:C.mu})+8})}
 
 window.NL={n:()=>stats().n,page,pdf,fix,H,SL,sv,nt,evs,stats};
 })();
