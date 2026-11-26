@@ -1,6 +1,3 @@
-/* ---- Priorisation assistée : impact et effort suggérés, import des constats rédigés, vue « gains rapides » ----
-   Les suggestions viennent de règles sur l'intitulé du constat (RULES) : [motif, impact 1 à 4, effort 1 à 4].
-   Elles sont à ajuster : seuls les champs vides sont remplis, jamais ceux déjà choisis. */
 (()=>{
 const RULES=[
 [/noindex|robots\.txt|sitemap|robots/i,3,1],

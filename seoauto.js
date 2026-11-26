@@ -1,9 +1,3 @@
-/* ---- Analyse SEO automatique, 100 % locale (aucune clé API) ----
-   Le code HTML de la page est lu puis analysé dans le navigateur (DOMParser, rien n'est exécuté) :
-   title, meta, titres Hn, canonical, lang, Open Graph, données structurées, images, liens, mots-clés.
-   Source de la page : lecture directe, sinon relais public (allorigins), sinon code source collé ou fichier .html.
-   Vitesse (LCP/CLS) : mesure Lighthouse de Google via PageSpeed Insights, sans clé (facultatif).
-   Chaque analyse produit des « findings » {k,s,n} (k = type de critère, s = note 0 à 3) et des constats {t,x}. */
 (()=>{
 const SK='lennaudits.seo',DEFP={psi:1,proxy:1,over:0,open:0,np:10};
 const P=()=>{try{return{...DEFP,...JSON.parse(localStorage.getItem(SK)||'{}')}}catch(e){return{...DEFP}}};
@@ -13,7 +7,6 @@ const fr=(n,d=1)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
 const norm=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;try{return new URL(u).href}catch(e){return''}};
 const msg=e=>e&&e.name=='AbortError'?'délai dépassé':e&&e.name=='TypeError'?'appel bloqué par le navigateur (CORS)':(e&&e.message)||'échec';
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-/* Type de critère -> lignes de la grille SEO concernées (d'après leur intitulé, quel que soit le modèle choisi) */
 const CM={speed:/vitesse|core web|lcp/i,title:/title|meta/i,h1:/titres|h1/i,robots:/sitemap|robots/i,alt:/\balt\b/i,links:/maillage/i,canonical:/canonical|dupliqu/i,schema:/donn.es structur/i,url:/architecture|\burl\b/i};
 async function fj(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||60000);try{const r=await fetch(u,{...o,signal:c.signal});let tx='';try{tx=await r.text()}catch(e){}return{r,tx}}finally{clearTimeout(t)}}
 const isHTML=t=>/<\s*(html|head|body|title)\b/i.test(t);
@@ -23,8 +16,6 @@ try{const{r,tx}=await fj(url,{},30000);if(r.ok&&isHTML(tx))return tx;if(!r.ok)th
 if(!proxy)throw new Error(why+' : active le relais ou colle le code source de la page');
 try{const{r,tx}=await fj('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{},40000);if(r.ok&&isHTML(tx))return tx;why='relais sans réponse exploitable'}catch(e){why='relais injoignable'}
 throw new Error(why+' : colle le code source de la page (Ctrl+U) dans « Page non accessible ? »')}
-
-/* ---- Analyse on-page (équivalent de l'audit Alyze) ---- */
 const STOP=new Set('le la les un une des de du d l au aux et ou à a en dans sur pour par avec sans sous vers chez ce cet cette ces se sa son ses leur leurs nos vos notre votre mon ma mes ton ta tes qui que quoi dont où est sont être avoir ont été plus moins très aussi mais donc or ni car si ne pas non oui nous vous ils elles il elle je tu on y en the a an and or of to in on for with without by from at as is are was were be been it its this that these those you your we our they their not but if so do does can will'.split(' '));
 const syl=w=>{const g=(w.match(/[aeiouyàâäéèêëîïôöùûüœæ]+/g)||[]).length;return Math.max(1,g-(g>1&&/[^aeiouyàâäéèêëîïôöùûüœæ](e|es|ent)$/.test(w)?1:0))};
 function a11y(qa,m){
@@ -42,7 +33,6 @@ const asl=W.length/SS.length,asw=W.reduce((a,w)=>a+syl(w),0)/W.length,long=SS.fi
 const pas=SS.filter(t=>/\b(est|sont|était|étaient|sera|seront|serait|ont été|a été|été)\s+[\p{L}]+(é|ée|és|ées|i|ie|is|ies|u|ue|us|ues|it|ite|its|ites)\b/iu.test(t)).length/SS.length;
 const tu=W.filter(w=>/^(tu|toi|ton|ta|tes)$/.test(w)).length,vous=W.filter(w=>/^(vous|votre|vos)$/.test(w)).length;
 m.pr={words:W.length,sents:SS.length,asl,flesch:207-1.015*asl-73.6*asw,long,pas,tu,vous,reg:tu+vous<3?'':tu>vous*2?'tu':vous>tu*2?'vous':'mixte'}}
-/* Données complémentaires lues dans la page : chargement, structure, CSS, texte, RGPD */
 function extra(d,qa,m,html,host){
 m.dt=/^\s*<!doctype\s+html/i.test(html);m.ifr=qa('iframe').length;m.nav=qa('nav,[role=navigation]').length;
 m.skipLink=qa('a[href^="#"]').some(a=>/aller au|passer|skip|contenu principal|main content|accès direct/i.test(a.textContent));
@@ -81,37 +71,26 @@ m.bi=top(two,2).slice(0,5);a11y(qa,m);prose(d,m);extra(d,qa,m,html,host);return 
 
 function judge(m){
 const F=[],B=[],ob=(t,x)=>B.push({t,x:'Observation : '+x+' (analyse automatique).'});
-/* title + meta */
 const tl=m.title.length,dl=(m.desc||'').length,tOK=tl>=30&&tl<=65,dOK=dl>=70&&dl<=160,tn=[];
 tn.push(tl?'title '+tl+' car. '+(tOK?'✓':'✗'):'title absent');tn.push(m.desc==null||!dl?'meta description absente':'meta '+dl+' car. '+(dOK?'✓':'✗'));
 F.push({k:'title',s:tOK&&dOK?3:(tl&&dl&&(tOK||dOK))?2:(tl||dl)?1:0,n:tn.join(' · ')});
 if(!tl)ob('Balise title absente','aucune balise title');else if(tl>65)ob('Title trop long','title de '+tl+' caractères (65 conseillés)');else if(tl<30)ob('Title trop court','title de '+tl+' caractères (30 à 65 conseillés)');
 if(m.desc==null||!dl)ob('Meta description absente','aucune meta description');else if(dl>160)ob('Meta description trop longue','meta description de '+dl+' caractères (160 conseillés)');else if(dl<70)ob('Meta description trop courte','meta description de '+dl+' caractères (70 à 160 conseillés)');
-/* h1 */
 const n1=m.h1.length;F.push({k:'h1',s:n1==1?(m.skip?2:3):n1>1?1:0,n:n1+' H1'+(m.skip?' · niveaux de titres sautés':'')+' · '+m.hn.length+' titre(s) au total'});
 if(!n1)ob('Aucun H1','aucune balise H1 sur la page');else if(n1>1)ob('Plusieurs H1',n1+' balises H1 sur la page');if(m.skip)ob('Hiérarchie des titres incohérente','des niveaux de titres sont sautés (ex. H2 puis H4)');
-/* images */
 if(m.imgs){const r=m.noAlt/m.imgs;F.push({k:'alt',s:!m.noAlt?3:r<=.1?2:r<=.5?1:0,n:m.noAlt+' image(s) sans alt sur '+m.imgs});if(m.noAlt)ob('Images sans attribut alt',m.noAlt+' image(s) sur '+m.imgs+' sans attribut alt')}
-/* liens */
 const tot=m.int+m.ext;if(tot){const e=m.empty/tot;F.push({k:'links',s:!m.int?0:e>.2?1:m.int>=3&&!m.empty?3:2,n:m.int+' lien(s) interne(s), '+m.ext+' externe(s), '+m.empty+' sans texte'});if(m.empty)ob('Liens sans texte',m.empty+' lien(s) sans texte d’ancre');if(!m.int)ob('Aucun lien interne','la page ne contient aucun lien interne')}
-/* canonical */
 F.push({k:'canonical',s:m.canon?3:1,n:m.canon?'canonical : '+m.canon:'pas de balise canonical'});if(!m.canon)ob('Balise canonical absente','aucune balise link rel="canonical"');
-/* données structurées */
 F.push({k:'schema',s:m.ld.length?3:m.micro?2:0,n:m.ld.length?'JSON-LD : '+[...new Set(m.ld)].join(', '):m.micro?'microdonnées uniquement':'aucune donnée structurée'+(m.ldBad?' (JSON-LD invalide)':'')});
 if(!m.ld.length&&!m.micro)ob('Aucune donnée structurée',m.ldBad?m.ldBad+' bloc(s) JSON-LD invalide(s)':'ni JSON-LD ni microdonnées');
-/* url */
 if(m.url){let u;try{u=new URL(m.url)}catch(e){}if(u){const seg=u.pathname.split('/').filter(Boolean),is=[];if(u.pathname.length>75)is.push('longue');if(/[A-Z]/.test(u.pathname))is.push('majuscules');if(u.search)is.push('paramètres');if(seg.length>4)is.push('profonde');if(/_/.test(u.pathname))is.push('underscores');
 F.push({k:'url',s:is.length==0?3:is.length==1?2:is.length==2?1:0,n:'URL '+(is.length?is.join(', '):'courte et propre')})}}
-/* autres constats */
 if(m.robots&&/noindex/i.test(m.robots))ob('Page en noindex','meta robots : '+m.robots);
 if(!m.ogt||!m.ogi)ob('Open Graph incomplet','og:title ou og:image manquant (partage sur les réseaux)');
 return{F,B}}
-
-/* ---- Accessibilité et mobile (grille UX) ---- */
 function judgeUX(m){
 const F=[],B=[],ob=(t,x)=>B.push({t,x:'Observation : '+x+' (analyse automatique).'});
 const vp=m.viewport!=null&&/width\s*=\s*device-width/i.test(m.viewport);
-/* [échec, titre, détail, constat déjà fait dans l'audit SEO (alors pas répété ici)] */
 const crit=[[!m.lang,'Attribut lang absent','la balise html n’a pas d’attribut lang'],[m.noLabel>0,'Champs de formulaire sans libellé',m.noLabel+' champ(s) sans label ni aria-label'],[m.noBtn>0,'Boutons sans nom accessible',m.noBtn+' bouton(s) sans texte ni aria-label'],[m.empty>0,'Liens sans nom accessible',m.empty+' lien(s) sans texte d’ancre',1],[m.noAlt>0,'Images sans attribut alt',m.noAlt+' image(s) sans attribut alt',1]];
 const minor=[[!m.main,'Aucun repère main','aucun élément main ni role="main"'],[m.noIfr>0,'iframe sans titre',m.noIfr+' iframe(s) sans attribut title'],[m.tabpos>0,'tabindex positif',m.tabpos+' élément(s) avec un tabindex positif (l’ordre de tabulation est modifié)'],[m.skip,'Hiérarchie des titres incohérente','des niveaux de titres sont sautés',1]];
 const cf=crit.filter(c=>c[0]),mf=minor.filter(c=>c[0]);cf.concat(mf).forEach(c=>{if(!c[3])ob(c[1],c[2])});
@@ -121,8 +100,6 @@ if(m.ctl){const r=(m.ctl-m.noLabel)/m.ctl;F.push({k:'forms',s:r==1?2:r>=.7?1:0,n
 F.push({k:'mobile',s:vp?2:0,n:vp?'meta viewport adaptée (affichage réel à tester)':'meta viewport absente ou non adaptative'});
 if(!vp)ob('Meta viewport absente','pas de meta viewport adaptée à l’affichage mobile');
 return{F,B}}
-
-/* ---- Lisibilité et ton (grille Contenu) ; reg = registre attendu d'après la personnalité de marque ('tu', 'vous' ou vide) ---- */
 function judgeCO(m,reg){
 const F=[],B=[],p=m.pr,ob=(t,x)=>B.push({t,x:'Observation : '+x+' (analyse automatique).'}),RL={tu:'tutoiement',vous:'vouvoiement',mixte:'mixte (tu et vous)'};
 if(p){const a=p.flesch;F.push({k:'read',s:Math.max(0,(a>=60?3:a>=50?2:a>=30?1:0)-(p.long>.25?1:0)),n:'Flesch FR '+fr(a,0)+' · '+fr(p.asl)+' mots par phrase · '+fr(p.long*100,0)+' % de phrases de plus de 25 mots · voix passive ≈ '+fr(p.pas*100,0)+' %'});
@@ -135,8 +112,6 @@ else if(reg&&!ok)ob('Registre en décalage avec la personnalité de marque','le 
 const w=m.words;F.push({k:'depth',s:w>=1200?3:w>=600?2:w>=300?1:0,n:w+' mots sur la page analysée'});
 if(m.kw&&m.kw[0]){const dn=m.kw[0][2];F.push({k:'kwbal',s:dn>4?0:dn>3?1:2,n:'mot le plus fréquent : « '+m.kw[0][0]+' » ('+fr(dn)+' %)'});if(dn>3.5)ob('Répétition excessive d’un mot-clé','« '+m.kw[0][0]+' » représente '+fr(dn)+' % des mots de la page')}
 return{F,B}}
-
-/* ---- Poids et chargement lus dans le HTML (grille SEO : critère Vitesse) ---- */
 function judgePerf(m){const p=m.pf,F=[],B=[],ob=(t,x)=>B.push({t,x:'Observation : '+x+' (analyse automatique).'});if(!p)return{F,B};
 const pts=[p.blockJs>0,p.noDim>0,p.imgs>3&&p.noLazy>2,p.thirdN>8,p.kb>300].filter(Boolean).length;
 F.push({k:'speed',s:pts==0?3:pts<=1?2:pts<=3?1:0,n:'Chargement (HTML) : '+pts+' point(s) à corriger · '+p.kb+' Ko de HTML, '+p.thirdN+' domaine(s) tiers'});
@@ -146,8 +121,6 @@ if(p.imgs>3&&p.noLazy>2)ob('Images sans chargement différé',p.noLazy+' image(s
 if(p.thirdN>8)ob('Nombreuses ressources tierces',p.thirdN+' domaines tiers sollicités : '+p.third.slice(0,6).join(', ')+'…');
 if(p.kb>300)ob('HTML lourd',p.kb+' Ko de HTML');
 return{F,B}}
-
-/* ---- Vitesse : Lighthouse via PageSpeed Insights (facultatif, sans clé) ---- */
 async function psi(url){
 const q=new URLSearchParams({url,strategy:'mobile',locale:'fr'});q.append('category','PERFORMANCE');
 const{r,tx}=await fj('https://www.googleapis.com/pagespeedonline/v5/runPagespeed?'+q,{},100000);let j=null;try{j=JSON.parse(tx)}catch(e){}
@@ -156,8 +129,6 @@ const A=j.lighthouseResult.audits||{},C=j.lighthouseResult.categories||{},fm=(j.
 const lcp=lf?lf.percentile:(A['largest-contentful-paint']||{}).numericValue,cls=cf?cf.percentile/100:(A['cumulative-layout-shift']||{}).numericValue,F=[];
 if(typeof lcp=='number'){const a=lcp<=2500?3:lcp<=4000?2:1,b=typeof cls!='number'||cls<=.1?3:cls<=.25?2:1;F.push({k:'speed',s:Math.min(a,b),n:'LCP '+fr(lcp/1000)+' s'+(typeof cls=='number'?' · CLS '+fr(cls,2):'')+' ('+(lf?'données terrain':'mesure Lighthouse')+', mobile)'})}
 return{F,stats:{lcp:typeof lcp=='number'?lcp:null,cls:typeof cls=='number'?cls:null,perf:C.performance&&typeof C.performance.score=='number'?Math.round(C.performance.score*100):null}}}
-
-/* ---- robots.txt et sitemap.xml (lecture directe, possible si le site autorise le CORS, ex. GitHub Pages) ---- */
 async function probe(u){try{const r=await fetch(u,{cache:'no-store'});return{st:r.status,tx:r.ok?(await r.text()).slice(0,20000):''}}catch(e){return{st:null,tx:''}}}
 async function files(url){
 const o=new URL(url).origin,rb=await probe(o+'/robots.txt'),sm=await probe(o+'/sitemap.xml'),F=[],B=[];
@@ -167,9 +138,6 @@ F.push({k:'robots',s:rOK&&sOK?3:rOK||sOK?2:0,n:'robots.txt '+(rOK?'présent':'ab
 if(!rOK)B.push({t:'robots.txt introuvable',x:'Observation : '+o+'/robots.txt ne renvoie pas de fichier valide (analyse automatique).'});
 if(!sOK)B.push({t:'Sitemap introuvable',x:'Observation : aucun sitemap détecté (/sitemap.xml ou ligne Sitemap du robots.txt) (analyse automatique).'});
 return{F,B,note:'robots.txt '+(rOK?'✓':'✗')+', sitemap '+(sOK?'✓':'✗')}}
-
-
-/* ---- Analyse de tout le site : sitemap, échantillon de pages, doublons, H1, contenu, liens internes cassés ---- */
 async function getRaw(url,proxy,ok){
 try{const{r,tx}=await fj(url,{},25000);if(r.ok&&ok(tx))return tx;if(!r.ok)throw new Error('répond '+r.status)}catch(e){if(/répond/.test(e.message))throw e}
 if(!proxy)throw new Error('lecture directe bloquée (CORS) : active le relais public');
@@ -230,8 +198,6 @@ const known=rs.filter(r=>r.st>0);br={checked:known.length,list:known.filter(r=>r
 return known.length?br.list.length+' cassé(s) sur '+known.length+' cible(s) vérifiée(s)':'vérification impossible depuis le navigateur'});
 if(pages.length){const r=judgeMulti(pages,br,{errs,total});G.seo.F.push(...r.F);G.seo.B.push(...r.B);S.sa.multi=r.multi}
 S.sa.url=url;finish(G,!!p.over,{o:'m',u:url})}
-
-/* ---- Application dans l'audit (une grille à la fois : SEO, UX, Contenu) ---- */
 const CMG={seo:CM,ux:{a11y:/accessibilit/i,forms:/formulaire/i,mobile:/mobile|responsive/i},co:{read:/langage clair|jargon|lisibilit/i,tone:/\bton\b/i,depth:/profondeur/i,kwbal:/quilibre/i}};
 const isAuto=z=>/\((analyse automatique|analyse de \d+ page)/i.test(z.x||''),origin=z=>z.o||(/du sitemap\)/.test(z.x||'')?'m':'p'),ROB=new Set(['robots.txt introuvable','Sitemap introuvable']);
 function addConstats(g,B,ctx){const nt=S.nt[g];let add=0,dup=0,reopen=0;
@@ -250,8 +216,6 @@ const keep=m=>({url:m.url,at:Date.now(),title:m.title,desc:m.desc||'',h1:m.h1.le
 const newG=()=>({seo:{F:[],B:[]},ux:{F:[],B:[]},co:{F:[],B:[]},robOk:false});
 const reg=()=>{try{return(window.BP&&BP.register&&BP.register())||''}catch(e){return''}};
 function judgeAll(m,G){const r=judge(m),u=judgeUX(m),c=judgeCO(m,reg()),pf=judgePerf(m);G.seo.F.push(...r.F,...pf.F);G.seo.B.push(...pf.B);G.seo.B.push(...r.B);G.ux.F.push(...u.F);G.ux.B.push(...u.B);G.co.F.push(...c.F);G.co.B.push(...c.B)}
-
-/* ---- Exécution ---- */
 const paint=()=>{const el=document.getElementById('saOut');if(el)el.innerHTML=outHTML();document.querySelectorAll('[data-sa=run],[data-sa=paste],[data-sa=cmp],[data-sa=site]').forEach(b=>b.disabled=!!ST.busy)};
 async function step(name,fn){const e={n:name,st:'run',m:''};ST.log.push(e);paint();try{e.m=(await fn(e))||'';e.st='ok'}catch(x){e.st='ko';e.m=msg(x)}paint();return e.st=='ok'}
 function finish(G,over,ctx){ctx=ctx||{o:'p',u:S.sa.url||''};const t={filled:0,kept:0,add:0,dup:0,reopen:0};['seo','ux','co'].forEach(g=>{const r=apply(g,G[g].F,G[g].B,over,ctx);for(const k in t)t[k]+=r[k]});
@@ -271,7 +235,6 @@ if(ST.busy)return;const html=src!=null?src:(document.getElementById('saPaste')||
 if(!isHTML(html)){ST.err='Colle le code source complet de la page (Ctrl+U dans le navigateur).';return paint()}
 const url=norm(S.site.u),m=analyze(html,url),G=newG();judgeAll(m,G);S.sa.page=keep(m);S.sa.url=url;if(window.RG)RG.fromPage(m);if(window.RA)RA.fromPage(m);
 ST.log.push({n:'Analyse du code source fourni',st:'ok',m:m.words+' mots, '+m.hn.length+' titre(s), '+m.imgs+' image(s)'});finish(G,!!P().over)}
-/* Comparaison : même analyse sur le site audité et chaque concurrent, écrite dans le tableau des concurrents */
 async function compare(){
 if(ST.busy)return;const p=P();fresh();
 const cols=[{id:'me',n:S.site.n||'Site audité',u:norm(S.site.u)},...S.conc.map((x,i)=>({id:x.id,n:x.n||'Concurrent '+(i+1),u:norm(x.u)}))].filter(c=>c.u);
@@ -283,8 +246,6 @@ const ids=Object.keys(R2);let n=0;
 if(ids.length){L2.forEach(([c,f])=>{let x=S.cx.find(z=>z.c==c);if(!x){x={c,v:{}};S.cx.push(x)}ids.forEach(id=>x.v[id]=String(f(R2[id])));n++});
 ST.sum=n+' ligne(s) écrite(s) dans le tableau de l’analyse des concurrents ('+ids.length+' site(s) lu(s) sur '+cols.length+').'}else ST.err='Aucun site n’a pu être lu.';
 ST.busy=0;save();show(cur,1)}
-
-/* ---- Affichage ---- */
 const tr=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1).trimEnd()+'…':t};
 function outHTML(){const s=S.sa||{},pg=s.page;let h='';
 if(ST.err)h+=`<p class="AudErr" role="alert">${esc(ST.err)}</p>`;
@@ -309,7 +270,6 @@ return `<div class="card SaCard"><h3>Analyse automatique</h3><p class="Hint">La 
 <label class="f"><span>Code source HTML</span><textarea id="saPaste" rows="4" placeholder="&lt;!DOCTYPE html&gt;…"></textarea></label><div class="Acts"><button class="Ghost" data-sa="paste">Analyser ce code</button><label class="Ghost SaFile">Ou choisir un fichier .html<input type="file" accept=".html,.htm,text/html" data-sa="file" hidden></label></div></details>
 <div id="saOut">${outHTML()}</div>
 <p class="Hint">Non reproduits : les volumes de recherche et la base de positions d’Haloscan, et le suivi de classement de SEO Hero, qui reposent sur des données collectées sur Google côté serveur.</p></div>`}
-
 const seo0=R.seo;R.seo=()=>{const h=seo0(),i=h.indexOf('</div>')+6;return h.slice(0,i)+card()+h.slice(i)};
 const mini=()=>`<div class="card SaCard SaMini"><h3>Remplir depuis l’analyse automatique</h3><p class="Hint">Lit la page du site audité et remplit les critères non notés des grilles SEO, UX et Contenu.</p><div class="SaRow">${L('URL du site audité',I('site.u','https://'))}<button class="BtnSolid" data-sa="run"${ST.busy?' disabled':''}>Analyser et remplir</button></div><div id="saOut">${outHTML()}</div></div>`;
 ['ux','co'].forEach(k=>{const f=R[k];R[k]=()=>{const h=f(),i=h.indexOf('</div>')+6;return h.slice(0,i)+mini()+h.slice(i)}});
@@ -319,10 +279,8 @@ if(a=='np'){const p=P();p.np=+t.value||10;PW(p);return}
 if(a=='file'){const f=t.files&&t.files[0];t.value='';if(f)f.text().then(x=>runPaste(x));return}
 if(t.type=='checkbox'&&a.startsWith('opt:')){const p=P();p[a.slice(4)]=t.checked?1:0;PW(p)}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('SaKeys')){const p=P();p.open=e.target.open?1:0;PW(p)}},true);
-
 function resolveAll(){const r=(S.sa&&S.sa.res)||[];let n=0,k=0;r.forEach(x=>{const z=S.nt[x.g].find(c=>nz(c.t)==nz(x.t));if(z&&!z.rs){z.rs=Date.now();n++;S.pr.forEach(p=>{if(p.src==x.g&&nz(p.t)==nz(x.t)&&p.st!='done'){p.st='done';k++}})}});
 S.sa.res=[];ST={busy:0,log:[],sum:n+' constat(s) marqué(s) résolu(s), '+k+' action(s) passée(s) en Fait.',err:''};save();show(cur,1)}
-/* Constat résolu : bandeau « Résolu le… » avec bouton Rouvrir ; sinon petit bouton « Marquer résolu » */
 window.RSV=(k,i,html)=>{const z=(S.nt[k]||[])[i];if(!z)return html;
 if(z.rs)return `<div class="NtRs"><div class="NtRsB"><span class="Chip on">✓ Résolu le ${new Date(z.rs).toLocaleDateString('fr-FR')}</span><button class="Ghost sm" data-rsv="reopen:${k}:${i}">Rouvrir</button></div>${html}</div>`;
 return (z.x||'').trim()?`<div class="NtOp">${html}<button class="Ghost sm NtRsBtn" data-rsv="done:${k}:${i}">Marquer résolu</button></div>`:html};

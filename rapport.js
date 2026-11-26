@@ -1,14 +1,9 @@
-/* ---- Rapport client : identité (nom, titre, couleur, logo), synthèse, constats clés, export HTML et CSV ----
-   Réglages dans S.rp {brand, title, color, logo (JPEG en data URL), intro, key[] (constats clés choisis)}.
-   Le PDF (script.js) lit ces réglages via RP.cfg(), RP.accent(), RP.pdfLogo() et RP.pdfSyn().
-   Le rapport HTML reprend les pages cochées dans la fenêtre d'export, figées, avec feuille de style intégrée : un seul fichier. */
 (()=>{
 const RLAB={seo:'SEO',co:'Contenu',ux:'UX'};
 const hexOk=v=>{v=String(v||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');return/^[0-9a-f]{6}$/i.test(v)?'#'+v.toUpperCase():''};
 const mix=(h,t,a)=>{h=h.replace('#','');t=t.replace('#','');return[0,2,4].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-a)+parseInt(t.slice(i,i+2),16)*a).toString(16).padStart(2,'0')).join('').toUpperCase()};
 const cfg=()=>{const r=S.rp||{};return{brand:String(r.brand||'').trim(),title:String(r.title||'').trim(),color:hexOk(r.color),intro:String(r.intro||'').trim(),logo:/^data:image\/jpeg;base64,/.test(r.logo||'')?r.logo:''}};
 
-/* ---- Constats clés et premières actions ---- */
 function cands(){const a=[];['seo','co','ux'].forEach(k=>(S.nt[k]||[]).forEach(z=>{if((z.x||'').trim()&&!z.rs)a.push({id:k+'|'+(z.t||''),k,sec:RLAB[k],t:z.t||'Sans titre',x:z.x.trim(),ev:z.ev})}));
 if(window.NL)NL.H.forEach((h,i)=>{const v=NL.sv(i);if(v!=null&&v>=3)a.push({id:'nl|'+i,k:'nl',sec:'Nielsen',t:'Heuristique '+(i+1)+' · '+h[0],x:NL.nt(i)||'Gravité '+v+' sur 4 : '+NL.SL[v],sev:v,ev:NL.evs(i)})});return a}
 function keyFindings(){const c=cands(),sel=(S.rp&&Array.isArray(S.rp.key)?S.rp.key:[]).map(id=>c.find(z=>z.id==id)).filter(Boolean).slice(0,5);
@@ -16,15 +11,12 @@ if(sel.length)return{list:sel,auto:0};
 const sc=k=>rated(k)?score(k):101,nl=c.filter(z=>z.k=='nl').sort((a,b)=>b.sev-a.sev),gr=c.filter(z=>z.k!='nl').sort((a,b)=>sc(a.k)-sc(b.k));return{list:[...nl,...gr].slice(0,5),auto:1}}
 function firstActions(){const a=S.pr.filter(z=>(z.t||'').trim()&&z.st!='done'),q=a.filter(z=>phase(z)=='now');return(q.length?q:a.slice().sort((x,y)=>(+y.i||0)-(+x.i||0))).slice(0,5)}
 
-/* ---- Logo : réduit et converti en JPEG sur fond blanc ---- */
 async function logoFrom(file){if(!/^image\//.test(file.type||''))throw new Error('Ce fichier n’est pas une image');
 let src;try{src=await createImageBitmap(file)}catch(e){src=await new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>ko(new Error('Image illisible'));im.src=u})}
 const w0=src.width||src.naturalWidth,h0=src.height||src.naturalHeight;if(!w0||!h0)throw new Error('Image illisible');
 const k=Math.min(1,480/w0,160/h0),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(src,0,0,w,h);return c.toDataURL('image/jpeg',.9)}
 function pdfLogo(EVI,jpgDim){const l=cfg().logo;if(!l)return;try{const bin=atob(l.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const d=jpgDim(u);if(d&&(d.n==1||d.n==3))EVI.__logo={bin,w:d.w,h:d.h,cs:d.n==1?'DeviceGray':'DeviceRGB'}}catch(e){}}
-/* Couleur d'accent du PDF : on remplace les teintes vertes de la palette (objets modifiés sur place) */
 function accent(C,G,hx){const c=cfg().color;if(!c)return;const t=a=>hx(mix(c,'#FFFFFF',a));C.bl=hx(c.slice(1));C.db=hx(mix(c,'#000000',.25));C.soft=t(.82);G.bl.t=t(.9);G.bl.a=C.bl;G.am.t=t(.82);G.am.a=C.db;G.vi.t=t(.9);G.vi.a=C.bl;G.gr.t=t(.93);G.gr.a=hx(mix(c,'#FFFFFF',.35))}
-/* Section « Synthèse » du PDF */
 function pdfSyn(c){const{sect,need,tx,blk,hg,notes,table,empty,M,CW,G}=c,cf=cfg(),rv=resolved();sect('syn','Synthèse','Rapport');
 if(cf.intro){const h=hg(cf.intro,CW,10);need(h+16);blk(cf.intro,M,c.y,CW,10,{c:c.C.mu});c.y+=h+16}
 const kf=keyFindings();need(40);tx('LES CONSTATS CLÉS',M,c.y+8,8,{b:1,c:c.C.bl});c.y+=22;
@@ -34,7 +26,6 @@ table(['Action','Impact','Effort','Échéance'],fa.map(z=>[z.t,z.i?IMP[+z.i-1]||
 if(rv.length){c.y+=6;need(60);tx('CORRECTIONS DÉJÀ APPORTÉES',M,c.y+8,8,{b:1,c:c.C.bl});c.y+=22;table(['Constat résolu','Section','Date'],rv.map(r=>[r.t,r.sec,new Date(r.rs).toLocaleDateString('fr-FR')]),{w:[CW-190,90,100]})}
 const dv=window.DV?DV.totals():null;if(dv&&dv.n&&dv.c.tjm){c.y+=6;const m='Chiffrage indicatif des actions restantes : '+DV.jf(dv.d)+' jour(s), '+DV.eur(dv.ht)+' HT (détail dans la section Devis).',h=hg(m,CW,9);need(h+12);blk(m,M,c.y+4,CW,9,{b:1});c.y+=h+12}}
 
-/* ---- Page de réglages ---- */
 const col0='#28A745';
 function page(){const r=S.rp||{},cf=cfg(),kf=keyFindings(),all=cands(),sel=new Set(Array.isArray(r.key)?r.key:[]),full=sel.size>=5;
 return sec('Rapport client','Personnalise l’identité du rapport, choisis les constats clés de la synthèse, puis exporte-le en PDF, en HTML ou en CSV.',
@@ -49,7 +40,6 @@ if(t.dataset.rpk!==undefined){S.rp=S.rp||{};let a=Array.isArray(S.rp.key)?S.rp.k
 if(t.dataset.rpl!==undefined){const f=t.files&&t.files[0];t.value='';if(!f)return;try{const d=await logoFrom(f);S.rp=S.rp||{};S.rp.logo=d;save();show(cur,1)}catch(x){const er=document.getElementById('rpErr');if(er)er.textContent=x.message||'Image illisible'}}});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-rpa]');if(!b)return;S.rp=S.rp||{};if(b.dataset.rpa=='color0')S.rp.color='';if(b.dataset.rpa=='logo0')S.rp.logo='';save();show(cur,1)});
 
-/* ---- Rapport HTML ---- */
 const CSS=`:root{--tx:#1b1b19;--mu:#6b6a64;--bd:#dedcd4;--bg:#faf9f6;--cd:#f2f1ec;--ac:#28A745}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .rp{max-width:980px;margin:0 auto;padding:48px 24px 80px}h1,h2,h3{line-height:1.2;margin:0}

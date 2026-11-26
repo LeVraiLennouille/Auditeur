@@ -1,20 +1,8 @@
-/* =====================================================================
-   ACCENT — propre à LennAudits (seul bloc à changer d'une app à l'autre)
-   ===================================================================== */
 :root{--Primary:#28A745;--PrimaryRGB:40,167,69;--DarkPrimary:#1E7E34;--LinkLight:#1E7E34;--LinkDark:#5FD07A;--SoftDarkA:.2;--FaintDarkA:.1}
 :root{--Hero:#1c1c1e;--Foot:#0A2412;--G2:#5FD07A;--G3:#145A25;--G4:#8FD9A3;--G5:#2F9E4B}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--Hero:#0A2412}}
 :root[data-theme="dark"]{--Hero:#0A2412}
-
-/* =====================================================================
-   LENN DESIGN SYSTEM v1 — socle commun
-   Bloc IDENTIQUE dans LennAudits, LennOutils et LennSimu.
-   Ne pas modifier d'un seul côté : copier le bloc entier dans les 3 dépôts.
-   Seules les variables d'accent (en tête de fichier) changent d'une app à l'autre.
-   ===================================================================== */
 @font-face{font-family:"Syne";src:url("fonts/Syne.ttf") format("truetype");font-weight:400 800;font-style:normal;font-display:swap}
-
-/* ---------- Jetons ---------- */
 :root{
   --Charcoal:#1c1c1e;--Danger:#e53e3e;--Success:#22c55e;
   --Bg:#e8e2d8;--Card:#fff;--Nav:#fff;--Tx:#1c1c1e;--Mu:#3B3B3B;--MinMuted:#777;--Borders:#d4cdc4;--DarkBorders:#b8b1a8;
@@ -30,8 +18,6 @@
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--Bg:#141416;--Card:#232326;--Nav:#1b1b1e;--Tx:#f3efe8;--Mu:#c9c4bb;--MinMuted:#9a958d;--Borders:#3a3a3e;--DarkBorders:#4a4a4f;--DangerTx:#fc8181;--OkTx:#4ade80;--WarnTx:#FBBF24;--WarnBg:rgba(250,204,21,.16);--Link:var(--LinkDark);--Soft:rgba(var(--PrimaryRGB),var(--SoftDarkA));--Faint:rgba(var(--PrimaryRGB),var(--FaintDarkA));--Shadow:0 4px 24px rgba(0,0,0,.35);color-scheme:dark}}
 :root[data-theme="dark"]{--Bg:#141416;--Card:#232326;--Nav:#1b1b1e;--Tx:#f3efe8;--Mu:#c9c4bb;--MinMuted:#9a958d;--Borders:#3a3a3e;--DarkBorders:#4a4a4f;--DangerTx:#fc8181;--OkTx:#4ade80;--WarnTx:#FBBF24;--WarnBg:rgba(250,204,21,.16);--Link:var(--LinkDark);--Soft:rgba(var(--PrimaryRGB),var(--SoftDarkA));--Faint:rgba(var(--PrimaryRGB),var(--FaintDarkA));--Shadow:0 4px 24px rgba(0,0,0,.35);color-scheme:dark}
-
-/* ---------- Base ---------- */
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--Bg);color:var(--Tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
@@ -42,13 +28,9 @@ input,select,textarea{font:inherit;color:var(--Tx)}
 input:is([type=checkbox],[type=radio],[type=range],[type=color],[type=file]):focus-visible{outline:2px solid var(--Ring);outline-offset:2px}
 input:is([type=checkbox],[type=radio]){accent-color:var(--Primary)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-
-/* ---------- Barre de progression ---------- */
 .ReadingProgress,.StepProgress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(to right,var(--DarkPrimary),var(--Primary));z-index:1100;pointer-events:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ReadingProgress,.StepProgress){background:linear-gradient(to right,var(--Primary),var(--Link))}}
 :root[data-theme="dark"] :is(.ReadingProgress,.StepProgress){background:linear-gradient(to right,var(--Primary),var(--Link))}
-
-/* ---------- Structure : barre latérale + contenu ---------- */
 .app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
 .rail{position:sticky;top:0;height:100vh;height:100dvh;align-self:start;z-index:1000;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;
   padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));
@@ -72,21 +54,13 @@ input:is([type=checkbox],[type=radio]){accent-color:var(--Primary)}
 .rail::-webkit-scrollbar,.workspace::-webkit-scrollbar{width:8px;height:8px}
 .rail::-webkit-scrollbar-thumb{background:var(--Borders);border-radius:4px}
 .workspace{min-width:0;padding:clamp(28px,4vw,56px) clamp(16px,4vw,48px)}
-
-/* ---------- En-tête de page ---------- */
 .Eyebrow{display:block;font-size:.82rem;font-weight:800;text-transform:uppercase;color:var(--Link);margin-bottom:12px}
 .MainTitle{margin:0;font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:800;line-height:1.15;overflow-wrap:break-word;hyphens:auto}
 .MainDesc{margin:12px 0 0;color:var(--Mu);max-width:60ch}
 .PageHead,.SectionTitle{margin:0 0 32px;text-align:left}
 .PageHead{max-width:720px}
-
-/* Titre bicolore : noir + mots d'accent dans la couleur de l'app */
 :is(h1,h2) em{font-style:normal;color:var(--Link)}
-
-/* ---------- Cartes ---------- */
 .card,.Card{padding:var(--CardPad);background:var(--Card);border:1px solid var(--Borders);border-radius:var(--R);box-shadow:var(--Shadow)}
-
-/* ---------- Boutons (pilules) ---------- */
 .btn,.BtnSolid,.ArrowBtn,.BtnMain,.btn-ghost,.Ghost,.BtnGhost{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border:1.5px solid transparent;border-radius:var(--Pill);font:inherit;font-size:.95rem;font-weight:800;line-height:1.1;white-space:nowrap;max-width:100%;text-decoration:none;cursor:pointer;transition:background-color .3s,color .3s,box-shadow .3s,border-color .15s}
 .btn-accent,.BtnSolid,.ArrowBtn,.BtnMain{background:var(--Primary);color:#fff;border-color:var(--Primary)}
 .btn-accent:hover,.BtnSolid:hover,.ArrowBtn:hover,.BtnMain:hover{background:#fff;color:var(--DarkPrimary);box-shadow:0 8px 20px rgba(var(--PrimaryRGB),.3)}
@@ -95,8 +69,6 @@ input:is([type=checkbox],[type=radio]){accent-color:var(--Primary)}
 .btn-sm,.BtnSolid.sm,.Ghost{padding:8px 18px;font-size:.9rem}
 :is(.btn,.BtnSolid,.ArrowBtn,.BtnMain,.btn-ghost,.Ghost,.BtnGhost):disabled{opacity:.45;cursor:not-allowed}
 :is(.btn-accent,.BtnSolid,.ArrowBtn,.BtnMain):disabled:hover{background:var(--Primary);color:#fff;box-shadow:none}
-
-/* ---------- Champs ---------- */
 .Input,.num,.text-input,select,textarea,input:where(:not([type]),[type=text],[type=email],[type=number],[type=search],[type=url],[type=tel],[type=password],[type=date],[type=time]){width:100%;padding:10px 14px;border:1px solid var(--Borders);border-radius:var(--R3);background:var(--Card);color:var(--Tx);transition:border-color .15s,box-shadow .15s}
 .Input:hover,
 .num:hover,
@@ -116,15 +88,11 @@ input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--Tx)
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:16px;border-radius:99px;background:var(--Primary);margin-top:-7px;border:0;cursor:pointer}
 input[type=range]::-moz-range-track{height:1px;background:var(--Tx)}
 input[type=range]::-moz-range-thumb{width:34px;height:16px;border-radius:99px;background:var(--Primary);border:0;cursor:pointer}
-
-/* ---------- Interrupteur ---------- */
 .Toggle{display:inline-flex;flex:none}
 .Toggle input[type="checkbox"]{position:relative;display:block;flex:none;width:42px;height:24px;margin:0;padding:0;border:0;appearance:none;-webkit-appearance:none;border-radius:var(--Pill);background:var(--DarkBorders);cursor:pointer;transition:background .2s}
 .Toggle input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}
 .Toggle input[type="checkbox"]:checked{background:var(--Primary)}
 .Toggle input[type="checkbox"]:checked::after{left:21px}
-
-/* ---------- Liens du réseau Lennouille ---------- */
 .rail-credit{display:block;flex:none;margin-top:12px;padding:12px 16px 0;border-top:1px solid var(--Borders);font-size:.78rem;font-weight:700;line-height:1.3;color:var(--MinMuted);text-decoration:none}
 .rail-credit:hover{color:var(--Link);text-decoration:underline}
 .SiteFoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:clamp(48px,6vw,80px);padding-top:20px;border-top:1px solid var(--Borders);font-size:.85rem}
@@ -132,15 +100,11 @@ input[type=range]::-moz-range-thumb{width:34px;height:16px;border-radius:99px;ba
 .SiteFoot a:hover{text-decoration:underline}
 .SiteFoot nav{display:flex;flex-wrap:wrap;gap:6px 20px}
 @media(pointer:coarse){.SiteFoot a{display:inline-flex;align-items:center;min-height:44px}}
-
-/* ---------- Fenêtres modales ---------- */
 .Overlay{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--Scrim)}
 .Modal{padding:28px;border:1px solid var(--Borders);border-radius:var(--R);background:var(--Card);color:var(--Tx);box-shadow:var(--ShadowModal)}
 dialog.Modal{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);max-height:calc(100dvh - 32px);overflow:hidden}
 dialog.Modal[open]{display:flex;flex-direction:column}
 dialog.Modal::backdrop{background:var(--Scrim)}
-
-/* ---------- Toast d'erreur ---------- */
 .ToastContainer{position:fixed;right:24px;bottom:24px;z-index:1500;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 48px));pointer-events:none}
 .Toast{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:14px;background:var(--Card);border:1px solid rgba(229,62,62,.3);border-left:3px solid var(--Danger);box-shadow:var(--ShadowPop);pointer-events:auto;animation:ToastIn .35s cubic-bezier(.22,1,.36,1)}
 .Toast.ToastOut{animation:ToastOut .25s ease forwards}
@@ -152,8 +116,6 @@ dialog.Modal::backdrop{background:var(--Scrim)}
 .ToastClose:hover{color:var(--Tx)}
 @keyframes ToastIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes ToastOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.98)}}
-
-/* ---------- Palette « Aller à… » (Audits et Outils) ---------- */
 .PaletteBtn{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:9px 14px;border:1px solid var(--Borders);border-radius:var(--Pill);background:var(--Card);color:var(--MinMuted);font:inherit;font-size:.88rem;font-weight:600;text-align:left;cursor:pointer;flex:none;transition:border-color .2s,color .2s}
 .PaletteBtn:hover{border-color:var(--Primary);color:var(--Link)}
 .PaletteBtn .pal-ic{display:block;width:16px;height:16px;flex:none}
@@ -171,12 +133,8 @@ dialog.Modal.Palette{align-self:flex-start;margin:min(12vh,96px) auto auto;paddi
 .PalEmpty{margin:0;padding:22px 12px;text-align:center;color:var(--MinMuted)}
 .PalHint{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:10px 16px;border-top:1px solid var(--Borders);font-size:.74rem;color:var(--MinMuted)}
 @media(pointer:coarse){.PaletteBtn kbd,.PalHint{display:none}}
-
-/* ---------- Pastilles ---------- */
 .Badge,.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 14px;border-radius:var(--Pill);font-size:.78rem;font-weight:600;line-height:1.3;flex:none}
 .Badge,.badge-accent{background:linear-gradient(135deg,var(--Primary),var(--DarkPrimary));color:#fff}
-
-/* ---------- Mobile : barre du haut + menu en feuille (navsheet.js) ---------- */
 .MobileTop,.rail-sheet-head,.rail-scrim{display:none}
 @media(max-width:860px){
   :root{--CardPad:20px}
@@ -217,9 +175,6 @@ dialog.Modal.Palette{align-self:flex-start;margin:min(12vh,96px) auto auto;paddi
   .Toggle input[type="checkbox"]{width:46px;height:28px}
   .Toggle input[type="checkbox"]::after{width:22px;height:22px}
 }
-/* ===== fin du socle commun ===== */
-
-/* ---------- Mes audits, radar, priorisation ---------- */
 .AuditSwitch{position:relative;display:grid;gap:1px;width:100%;margin:0 0 8px;padding:9px 40px 9px 14px;border:1px solid var(--Borders);border-radius:var(--R3);background:var(--Card);color:var(--Tx);font:inherit;text-align:left;cursor:pointer;flex:none;transition:border-color .2s,background .2s}
 .AuditSwitch:hover{border-color:var(--Primary);background:var(--Faint)}
 .AuditSwitch .cap{font-size:.66rem;font-weight:800;text-transform:uppercase;color:var(--MinMuted)}
@@ -290,10 +245,6 @@ dialog.Modal.Palette{align-self:flex-start;margin:min(12vh,96px) auto auto;paddi
   .row.pr>button{margin:0}
   .AudAct .Ghost{flex:1 1 auto}
 }
-
-/* =====================================================================
-   COMPOSANTS PROPRES À LennAudits
-   ===================================================================== */
 .Body{max-width:1100px}
 .nt :is(input,textarea):focus{box-shadow:none}
 .nt :is(input,textarea):focus-visible{outline:2px solid var(--Primary);outline-offset:2px}
@@ -436,18 +387,15 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
   .scr{overflow:visible}
   .tb td{min-width:0}
 }
-/* Modules : 4 cards par ligne, largeur de card conservée (~320px) */
 .Body:has(.OfferGrid){max-width:1444px}
 .OfferGrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 @media(max-width:560px){
   .OfferGrid{grid-template-columns:1fr}
 }
-/* SWOT : grille 2x2 — PESTEL : grille 2x3 */
 .g2.mx,.g3.mx{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){
   .g2.mx,.g3.mx{grid-template-columns:1fr}
 }
-/* Export PDF : choix d'orientation A4 */
 #ex .ExOr{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin:0 0 14px}
 #ex .ExOr legend{grid-column:1/-1}
 #ex .ExOr .ck{margin:0}
@@ -466,16 +414,9 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 }
 #ex .ExFm .ck span{display:flex;flex-direction:column;line-height:1.25}
 #ex .ck small{font-weight:500;font-size:.72rem;color:var(--MinMuted)}
-
-/* =====================================================================
-   LennAudits v1.2 — propre à LennAudits (hors socle commun)
-   Critères pondérés / modèles, preuves visuelles, suivi des actions, rappels
-   ===================================================================== */
 .Hint{margin:0 0 12px;font-size:.85rem;color:var(--MinMuted)}
 .TplRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .TplRow select{flex:1 1 220px;width:auto}
-
-/* Grille de critères : note, poids, notes, actions */
 .row.au select:nth-of-type(2){width:132px}
 .RowAct{display:flex;gap:4px;flex:none}
 .RowAct button:disabled{opacity:.35;cursor:default}
@@ -487,8 +428,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
   .row.au>select{grid-column:auto!important;grid-row:auto!important;width:100%!important}
   .row.au>.RowAct{grid-column:1/-1;justify-content:flex-end}
 }
-
-/* Preuves visuelles dans les constats */
 .EvZone{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.28)}
 .EvList{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:8px}
 .EvFig{position:relative;margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -513,8 +452,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 .Lightbox img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px}
 .Lightbox p{margin:10px 0 0;text-align:center;color:var(--Mu)}
 .Lightbox [data-lb]{position:absolute;top:8px;right:8px;z-index:2;padding:4px 12px;background:var(--Card)}
-
-/* Priorisation : suivi des actions */
 .PrSum{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:14px;font-weight:600}
 .PrSum .bar{flex:1 1 160px}
 .PrFlt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -539,8 +476,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 .Phase li{flex-wrap:wrap}
 .Phase li.done span{text-decoration:line-through;opacity:.6}
 .Phase li .Meta{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding-left:32px}
-
-/* Tableau de bord : rappel des sections incomplètes */
 .NextUp{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;margin-bottom:24px;border-left:6px solid var(--Primary)}
 .NextUp h2{margin:2px 0 6px;font-size:1.4rem}
 .NextUp p{margin:0;color:var(--Mu)}
@@ -553,7 +488,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
   .EvAct,.TplCard,.PrFlt,.x2{display:none!important}
   .EvThumb{display:block!important}
 }
-/* Analyse SEO automatique */
 .SaRow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
 .SaRow .f{flex:1 1 280px;margin:0}
 .SaSrc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
@@ -580,7 +514,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 .SaSerp b{display:block;margin:2px 0 4px;font-size:1.05rem;color:var(--Link)}
 .SaSerp p{margin:0;font-size:.85rem;color:var(--Mu)}
 .SaFile{display:inline-flex;align-items:center;cursor:pointer}
-/* Personnalité de marque */
 .BpGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:24px}
 .BpQ{display:grid;gap:14px;align-content:start}
 .BpQ h3{display:flex;gap:10px;align-items:baseline;margin:0;font-size:1rem;font-weight:600}
@@ -612,7 +545,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 .BpTr p{margin:0 0 10px;font-size:.92rem}
 .BpTr .mu{color:var(--MinMuted)}
 @media (max-width:860px){.BpRes{grid-template-columns:minmax(0,1fr)}}
-/* Heuristiques de Nielsen, contraste, évolution */
 .NlGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:24px}
 .NlSum{margin-bottom:16px}.NlSum .SaStat{margin:12px 0}
 .NlQ{display:grid;gap:10px;align-content:start}
@@ -630,7 +562,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 .NlEv{display:grid;gap:6px}.NlEvT{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--MinMuted)}
 .SaRes{margin:12px 0;padding:14px 16px;border:1px solid var(--Borders);border-radius:var(--R3);background:var(--Faint)}.SaRes h4{margin:0 0 6px}.SaRes ul{margin:8px 0;padding-left:18px}.SaRes small{color:var(--MinMuted);margin-left:6px}
 .NtRs .nt{opacity:.55}.NtRsB{display:flex;gap:10px;align-items:center;margin:0 0 6px}.NtOp{position:relative}.NtRsBtn{margin:4px 0 0}
-/* Nouvelles pages : SUS, RGAA, RGPD, mots-clés, charte, devis */
 .SusTb th,.SusTb td{padding:6px 4px;text-align:center}.SusTb td:first-child,.SusTb th:first-child{text-align:left;min-width:130px}.SusTb select{width:52px;padding:4px 2px}
 .RaTh{margin:0 0 10px;padding:0 18px}.RaTh summary{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:14px 0;cursor:pointer}.RaTh summary small{color:var(--MinMuted);font-size:.8rem}
 .RaRow{display:grid;grid-template-columns:48px minmax(0,1fr) 150px minmax(0,220px);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--Borders)}.RaId{font-weight:700;color:var(--MinMuted);font-size:.85rem}.RaLb{display:grid;gap:2px;font-size:.9rem}
@@ -653,8 +584,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 .EvSnaps li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;border:1px solid var(--Borders);border-radius:var(--R3)}
 .EvSnaps li>span:first-child{flex:1 1 220px;display:grid}.EvSnaps small{color:var(--MinMuted);font-size:.78rem}
 @media print{.SaCard,.CtCard{display:none!important}}
-
-/* Carte d'empathie, parcours utilisateur, user flow, arborescence */
 .EmWrap{position:relative;margin-bottom:16px}
 .EmGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;position:relative}
 .EmQ{display:grid;gap:8px;align-content:start;margin-bottom:0}
@@ -673,8 +602,6 @@ details p{padding-bottom:18px;color:var(--Mu);line-height:1.7}
 .UfCtl{display:flex;gap:4px;flex:none}
 .UfAlt{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.UfAlt .f{margin:0}
 .DiagWrap{overflow-x:auto}.Diag{display:block;width:100%;min-width:560px;height:auto}
-
-/* Synthèse automatique : matrice et checklist */
 .AmxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:12px}
 .AmxQ h3{margin:0 0 8px}.AmxQ small{color:var(--MinMuted);font-weight:500}
 .AmxQ ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.AmxQ li b{color:var(--Primary);margin-right:6px}

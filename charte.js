@@ -1,6 +1,3 @@
-/* ---- Palette et typographies : extraites des feuilles de style du site, comparées à la charte de la marque ----
-   Données dans S.ch : {pal : couleurs de la charte (hex, une par ligne ou séparées par des virgules), fonts : polices de la charte, x : remarques, res : dernière extraction}.
-   Lecture : balises style, attributs style et feuilles liées (via le moteur de seoauto.js, donc soumise au CORS ou au relais public) ; sinon CSS collé à la main. */
 (()=>{
 window.PG=window.PG||{};
 const hx2=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase();

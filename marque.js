@@ -1,9 +1,3 @@
-/* ---- Personnalité de marque : 6 curseurs, radar, traits dominants, ton de voix ----
-   Les réponses sont dans S.bp : s0..s5 = marque perçue, w0..w5 = marque voulue, c<idConcurrent>_0..5 = concurrents (valeurs 0 à 5), x = observations.
-   Une valeur absente = curseur non évalué.
-   0, 1, 2 penchent vers le pôle de gauche (l), 3, 4, 5 vers celui de droite (r) : pas de position neutre.
-   Textes des profils : PR[axe][0 = pôle gauche, 1 = pôle droit] -> {h titre, a archétype, d description, p positionnement, t ton de voix}.
-   Ce fichier est chargé avant script.js : tout ce qui vient de script.js (S, save, sec, L, T, esc…) n'est lu qu'à l'appel. */
 (()=>{
 const AX=[
 {q:'La marque parle-t-elle avec le cœur ou avec la raison ?',l:'Chaleureux',r:'Rationnel'},
@@ -31,18 +25,13 @@ const MK=(m,i)=>m=='p'?'s'+i:m=='w'?'w'+i:'c'+m+'_'+i;
 const val=(i,m)=>{const v=S.bp&&S.bp[MK(m||'p',i)];return v===undefined||v===null||v===''||isNaN(+v)?null:Math.max(0,Math.min(5,Math.round(+v)))};
 const lvl=(i,v)=>v==null?'Non évalué':LV[v]+AX[i][v<3?'l':'r'].toLowerCase();
 const n=m=>AX.filter((_,i)=>val(i,m||'p')!=null).length;
-/* Profils : perçue, voulue, puis les concurrents saisis dans la section Concurrents */
 const modes=()=>[{id:'p',n:'Perçue',k:'rd'},{id:'w',n:'Voulue',k:'rw'},...(S.conc||[]).filter(x=>(x.n||x.u||'').trim()).map((x,j)=>({id:x.id,n:(x.n||x.u).trim(),k:'rc'+(j%4)}))];
 const cur0=()=>{if(!modes().some(x=>x.id==MODE))MODE='p';return MODE};
 const mname=m=>(modes().find(x=>x.id==m)||{n:''}).n;
-/* Traits dominants : les deux curseurs les plus éloignés du centre (égalité : ordre des questions) */
 const dom=m=>AX.map((_,i)=>({i,v:val(i,m)})).filter(x=>x.v!=null).map(x=>({...x,e:Math.abs(x.v-2.5)})).sort((a,b)=>b.e-a.e||a.i-b.i).slice(0,2).map(x=>({...PR[x.i][x.v<3?0:1],i:x.i,v:x.v,pole:AX[x.i][x.v<3?'l':'r']}));
-/* Axe du radar : 1 = pôle de gauche au maximum, 0,1 = pôle de droite au maximum, 0,5 si non évalué */
 const fr=(i,m)=>{const v=val(i,m);return v==null?.5:.1+.9*(5-v)/5};
-/* Écart voulue / perçue : axes évalués dans les deux profils, en crans (0 à 5) */
 const gap=()=>{const r=AX.map((_,i)=>({i,p:val(i,'p'),w:val(i,'w')})).filter(x=>x.p!=null&&x.w!=null).map(x=>({...x,d:x.p-x.w}));if(!r.length)return null;const avg=r.reduce((s,x)=>s+Math.abs(x.d),0)/r.length,pct=Math.round(100-avg/5*100);return{rows:r,pct,txt:pct>=80?'Cohérence forte':pct>=60?'Écarts modérés':'Écarts marqués'}};
 const dTxt=x=>x.d==0?'Aucun écart':Math.abs(x.d)+' cran'+(Math.abs(x.d)>1?'s':'')+' vers « '+AX[x.i][x.d>0?'r':'l']+' »';
-/* Registre attendu pour le texte (tu ou vous) : profil voulu s'il existe, sinon perçu */
 const register=()=>{const m=n('w')?'w':'p',L2=i=>{const v=val(i,m);return v!=null&&v<3},R2=i=>{const v=val(i,m);return v!=null&&v>=3},tu=L2(0)+L2(3)+L2(5),vous=R2(3)+R2(5)+R2(4);return tu>=2&&tu>vous?'tu':vous>=2&&vous>tu?'vous':''};
 
 function rad(){
@@ -63,8 +52,6 @@ const card=(a,i)=>{const m=cur0(),v=val(i,m),na=v==null,t=lvl(i,v);
 return `<div class="card BpQ"><h3><small>${String(i+1).padStart(2,'0')}</small>${esc(a.q)}</h3><div class="BpRow"><span>${esc(a.l)}</span><div class="BpTrack"><i aria-hidden="true"></i><input type="range" min="0" max="5" step="1" value="${na?2:v}"${na?' class="na"':''} data-bp="${i}" aria-label="${esc(a.q)}" aria-valuetext="${esc(t)}"></div><span>${esc(a.r)}</span></div><p class="BpVal" id="bpv${i}">${esc(t)}</p></div>`};
 const HINT={p:'ce que le site dégage aujourd’hui.',w:'le positionnement que la marque cherche à exprimer.',c:'le positionnement perçu de ce concurrent.'};
 
-/* ---- Questionnaire client : un fichier HTML autonome où le client place lui-même les six curseurs (profil « voulu ») ----
-   La réponse revient sous forme de code « LABP1.… » (JSON encodé en base64) ou de fichier .json, à importer ici. */
 const QC=['Votre marque parle-t-elle avec le cœur ou avec la raison ?','Prend-elle des risques ou joue-t-elle la carte de la confiance ?','Casse-t-elle les codes ou suit-elle une structure maîtrisée ?','Est-elle plutôt détendue ou inspire-t-elle le sérieux ?','Est-elle tournée vers l’avenir ou ancrée dans les traditions ?','S’adresse-t-elle à tous ou à une audience privilégiée ?'];
 function qHTML(){const site=String((S.site&&S.site.n)||'').trim(),Q=JSON.stringify(AX.map((a,i)=>[QC[i],a.l,a.r])).replace(/</g,'\\u003c');
 const css='*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#1b1b19;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{max-width:820px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.15;margin:0 0 10px}.mu{color:#6b6a64}.q{background:#f2f1ec;border:1px solid #dedcd4;border-radius:14px;padding:18px 20px;margin:0 0 14px}.q h2{font-size:1rem;margin:0 0 14px;font-weight:600}.q h2 small{color:#6b6a64;margin-right:10px}.row{display:grid;grid-template-columns:minmax(70px,auto) minmax(0,1fr) minmax(70px,auto);gap:14px;align-items:center;font-size:.85rem}.row span:last-child{text-align:right}.tr{position:relative}.tr i{position:absolute;left:11px;right:11px;top:50%;height:7px;margin-top:-3px;pointer-events:none;background:linear-gradient(#1b1b19,#1b1b19) 0% 0/1px 100% no-repeat,linear-gradient(#1b1b19,#1b1b19) 20% 0/1px 100% no-repeat,linear-gradient(#1b1b19,#1b1b19) 40% 0/1px 100% no-repeat,linear-gradient(#1b1b19,#1b1b19) 60% 0/1px 100% no-repeat,linear-gradient(#1b1b19,#1b1b19) 80% 0/1px 100% no-repeat,linear-gradient(#1b1b19,#1b1b19) 100% 0/1px 100% no-repeat}input[type=range]{position:relative;z-index:1;width:100%;margin:0;background:transparent;accent-color:#1b1b19}input.na{opacity:.45}.v{margin:10px 0 0;text-align:center;font-size:.85rem;color:#6b6a64}label{display:block;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6b6a64;margin:18px 0 6px}input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfcdc4;border-radius:10px;background:#fff}button{font:inherit;font-weight:600;padding:11px 20px;border-radius:99px;border:1px solid #1b1b19;background:#1b1b19;color:#fff;cursor:pointer}button.g{background:transparent;color:#1b1b19}button:disabled{opacity:.4;cursor:not-allowed}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 0}#res{display:none;margin-top:26px}#code{font:12px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;min-height:110px}';
@@ -91,7 +78,6 @@ function page(){const m=cur0();return sec('Personnalité de marque','Situe la ma
 
 const setv=(i,v,t)=>{if(!S.bp||typeof S.bp!='object'||Array.isArray(S.bp))S.bp={};S.bp[MK(cur0(),i)]=v;save();if(t){t.classList.remove('na');t.setAttribute('aria-valuetext',lvl(i,v))}const l=document.getElementById('bpv'+i);if(l)l.textContent=lvl(i,v);const o=document.getElementById('bpOut');if(o)o.innerHTML=res()};
 document.addEventListener('input',e=>{const t=e.target;if(t.type!='range'||!t.dataset||t.dataset.bp===undefined)return;setv(+t.dataset.bp,+t.value,t)});
-/* Un clic sur le curseur sans le déplacer ne déclenche pas « input » : on valide la position affichée */
 document.addEventListener('pointerup',e=>{const t=e.target;if(!t||t.type!='range'||!t.dataset||t.dataset.bp===undefined)return;const i=+t.dataset.bp;if(val(i,cur0())==null)setv(i,+t.value,t)});
 document.addEventListener('click',e=>{
 const tb=e.target.closest('button[data-bpm]');if(tb){MODE=tb.dataset.bpm;return show(cur,1)}
@@ -104,7 +90,6 @@ if(!d.length)return;let had=put('Personnalité de marque : '+d.map(x=>x.pole.toL
 const g=gap();if(g){const big=g.rows.filter(x=>Math.abs(x.d)>=2);put('Écart entre personnalité voulue et perçue','Observation : cohérence de '+g.pct+' % sur '+g.rows.length+' axe(s) comparé(s). '+(big.length?'Écarts d’au moins 2 crans : '+big.map(x=>AX[x.i].l+' / '+AX[x.i].r+' (voulue : '+lvl(x.i,x.w).toLowerCase()+', perçue : '+lvl(x.i,x.p).toLowerCase()+')').join(' ; ')+'.':'Aucun écart d’au moins 2 crans.'))}
 save();b.textContent=had?'Constat mis à jour ✓':'Constat ajouté ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Ajouter aux constats du contenu'},2500)}});
 
-/* Section du PDF : c = helpers de exportPDF (y est lu et écrit via c.y) */
 function pdf(c){const{sect,need,tx,txc,txr,blk,hg,box,circ,ln,poly,table,empty,gc,C,G,M,CW}=c;
 sect('bp','Personnalité de marque');if(!modes().some(x=>n(x.id))){empty('Aucun curseur évalué.');return}
 need(270);const R0=78,cx0=M+CW/2,cy0=c.y+R0+28,A=AX.map((_,i)=>(-90+i*60)*Math.PI/180),pt=(i,r)=>[cx0+Math.cos(A[i])*r,cy0+Math.sin(A[i])*r];
