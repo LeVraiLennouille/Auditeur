@@ -1,7 +1,12 @@
+/* ---- Conformité RGPD de base : mentions légales, politique de confidentialité, cookies, bandeau, traceurs, formulaires ----
+   La détection lit le HTML de la page (liens, gestionnaires de consentement connus, traceurs courants, formulaires).
+   Elle ne voit pas ce qui se déclenche après le chargement ni ce que le bandeau bloque réellement : les résultats sont des indices à vérifier.
+   Données dans S.rg : {s : statut choisi par point, n : remarques, auto : dernière analyse {at, url, items, trk}}. */
 (()=>{
 window.PG=window.PG||{};
 const PAT={mentions:/mentions?\s*l[ée]gales?|legal[-\s]?notice|mentions-legales/i,privacy:/confidentialit[ée]|privacy|donn[ée]es\s+personnelles|rgpd|gdpr|protection\s+des\s+donn[ée]es/i,cookies:/cookies?|traceurs?/i,cgv:/conditions\s+g[ée]n[ée]rales|\bcgv\b|\bcgu\b|\bterms\b/i};
 const CMPS=[['Cookiebot',/cookiebot/i],['OneTrust',/onetrust|optanon/i],['Axeptio',/axeptio/i],['Tarteaucitron',/tarteaucitron/i],['Didomi',/didomi/i],['Iubenda',/iubenda/i],['Complianz',/complianz|cmplz/i],['Quantcast Choice',/quantcast|qc-cmp/i],['CookieYes',/cookieyes|cky-consent/i],['Osano',/osano/i],['Klaro',/klaro/i],['Orejime',/orejime/i],['Termly',/termly/i],['Usercentrics',/usercentrics/i],['Cookie Consent',/cookieconsent|cc-window|cookie-law-info|cookie-?notice/i]];
+/* kind : a = analytique ou publicitaire, t = gestionnaire de balises, m = mesure d'audience auto-hébergeable, e = contenu intégré tiers */
 const TRK=[['Google Analytics',/google-analytics\.com|googletagmanager\.com\/gtag|\bgtag\s*\(|\bga\s*\(\s*['"]create['"]/i,'a'],['Google Tag Manager',/googletagmanager\.com\/gtm\.js|googletagmanager\.com\/ns\.html/i,'t'],['Meta Pixel',/connect\.facebook\.net|\bfbq\s*\(|facebook\.com\/tr/i,'a'],['Hotjar',/hotjar\.com/i,'a'],['Microsoft Clarity',/clarity\.ms/i,'a'],['LinkedIn Insight',/snap\.licdn\.com|px\.ads\.linkedin\.com/i,'a'],['TikTok Pixel',/analytics\.tiktok\.com/i,'a'],['Google Ads / DoubleClick',/googleadservices\.com|doubleclick\.net|googlesyndication\.com|adsbygoogle/i,'a'],['HubSpot',/js\.hs-scripts\.com|hs-analytics/i,'a'],['Matomo',/matomo|piwik/i,'m'],['YouTube',/youtube\.com\/embed|youtube\.com\/iframe_api/i,'e'],['Vimeo',/player\.vimeo\.com/i,'e'],['X / Twitter',/platform\.twitter\.com|twitter\.com\/widgets/i,'e'],['Pinterest',/assets\.pinterest\.com|pinimg\.com/i,'e'],['Google Maps',/maps\.googleapis\.com|google\.com\/maps\/embed/i,'e']];
 const KL={a:'Analytique ou publicitaire',t:'Gestionnaire de balises',m:'Mesure d’audience',e:'Contenu intégré'};
 const ITEMS=[

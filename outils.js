@@ -1,15 +1,21 @@
+/* ---- Outils de parcours et synthèse automatique ----
+   · Carte d'empathie (S.em)        · Parcours utilisateur (S.uj)       · User flow (S.uf)
+   · Sitemap en arbre (S.map)       · Matrice de priorisation et checklist, générées à partir des audits
+   Chargé avant ou après script.js : S, save, show, sec, SEL, I, T, L, esc… ne sont lus qu'à l'appel. */
 (()=>{
 const A=Array.isArray,ln0=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 let BL='#0A4AB5',SF='#E3EEFC',BG='#F4F8FE';const NV='#0A1A4D',MU='#3A4A7A',BD='#CFE3FB',WH='#FFFFFF',LN='#A9C4EE';
 const mixc=(h,t,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-a)+parseInt(t.slice(i,i+2),16)*a).toString(16).padStart(2,'0')).join('');
 const setPal=()=>{const c=window.RP&&RP.cfg?RP.cfg().color:'';BL=c||'#0A4AB5';SF=c?mixc(c,'#FFFFFF',.82):'#E3EEFC';BG=c?mixc(c,'#FFFFFF',.9):'#F4F8FE'};
 
+/* ---------- mesure de texte (mêmes polices que le PDF) ---------- */
 const CPm={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
 const wc=ch=>{const c=ch.codePointAt(0);return CPm[ch]||(c==9?32:(c>=32&&c<256&&!(c>126&&c<160)?c:63))};
 const mt=(t,sz,b)=>{const w=PDFKIT.fonts[b?1:0].w;let a=0;for(const ch of String(t))a+=w[wc(ch)-32]||0;return a*sz/1000};
 const wr=(t,sz,b,mw)=>{const out=[];String(t==null?'':t).trim().split('\n').forEach(par=>{let l='';par.split(' ').forEach(w=>{const c=l?l+' '+w:w;if(mt(c,sz,b)<=mw||!l)l=c;else{out.push(l);l=w}while(mt(l,sz,b)>mw&&l.length>1){let i=l.length-1;while(i>1&&mt(l.slice(0,i),sz,b)>mw)i--;out.push(l.slice(0,i));l=l.slice(i)}});out.push(l)});return out.filter((l,i,a)=>l||a.length>1)};
 const cut=(t,sz,b,mw)=>{t=String(t);if(mt(t,sz,b)<=mw)return t;while(t.length>1&&mt(t+'…',sz,b)>mw)t=t.slice(0,-1);return t.trimEnd()+'…'};
 
+/* ---------- formes partagées (aperçu SVG dans l'appli et dessin PDF) ---------- */
 const ahead=(x1,y1,x2,y2,s=5)=>{const a=Math.atan2(y2-y1,x2-x1),bx=x2-Math.cos(a)*s*1.5,by=y2-Math.sin(a)*s*1.5,nx=-Math.sin(a)*s*.62,ny=Math.cos(a)*s*.62;return[[x2,y2],[bx+nx,by+ny],[bx-nx,by-ny]]};
 const tbase=(s,i,L)=>s.y+s.h/2+(i-(L-1)/2)*s.sz*1.25+s.sz*.35;
 function toSVG(sh,W,H,label){setPal();let o='';const F=' font-family="Montserrat,Syne,system-ui,sans-serif"';
@@ -33,6 +39,9 @@ else if(s.t=='path'){const col=hx(s.col||BL),n=s.pts.length;
  if(s.arrow){const h=ahead(...s.pts[n-2],...s.pts[n-1]);raw(`q ${col} rg ${h.map((p,i)=>P(p[0],p[1])+(i?' l':' m')).join(' ')} h f Q`)}}
 else if(s.t=='text'){const o={b:s.b?1:0,c:hx(s.c)};(s.al=='c'?txc:s.al=='r'?txr:tx)(s.s,x0+s.x,y0+s.y,s.sz,o)}})}
 
+/* =====================================================================
+   CARTE D'EMPATHIE
+   ===================================================================== */
 const em=()=>S.em&&typeof S.em=='object'&&!A(S.em)?S.em:(S.em={});
 const EMK=[['pense','Pense','Ce qu’il pense sans forcément le dire.'],['ressent','Ressent','Ses émotions, ses craintes, ses envies.'],['dit','Dit','Ce qu’il exprime à voix haute, avec ses mots.'],['fait','Fait','Ses actions et comportements observables.']];
 const emN=()=>['pense','ressent','dit','fait','frus','bes'].filter(k=>String(em()[k]||'').trim()).length;
@@ -52,6 +61,9 @@ const cx=M+CW/2,cy=y0+h1+gap/2;circ(cx,cy,31,{f:C.bl,s:C.wh,lw:3});const pl=wrap
 const yb=y0+h1+gap+h2+gap;[['frus','FRUSTRATIONS',0],['bes','BESOINS',1]].forEach(([k,t,col])=>{const x=M+col*(w+gap);box(x,yb,w,h3,{f:C.wh,s:C.bd,lw:1,r:10});tx(t,x+14,yb+22,8,{b:1,c:C.bl});blk(d[k]||'—',x+104,yb+11,w-118,sz,{c:C.mu})});
 c.y=yb+h3+6}};
 
+/* =====================================================================
+   PARCOURS UTILISATEUR
+   ===================================================================== */
 const nsx=()=>({t:'',a:'',p:'',e:'3',f:'',o:''});
 const uj=()=>{if(!S.uj||typeof S.uj!='object'||A(S.uj))S.uj={};if(!A(S.uj.st))S.uj.st=[];S.uj.st=S.uj.st.filter(z=>z&&typeof z=='object').slice(0,8);while(S.uj.st.length<5)S.uj.st.push(nsx());return S.uj};
 const ujSteps=()=>{const all=uj().st;let last=-1;all.forEach((z,i)=>{if(['t','a','p','f','o'].some(k=>String(z[k]||'').trim()))last=i});return all.slice(0,last+1)};
@@ -80,6 +92,9 @@ need(24+g+hs.a+g);hdr();
   pts.forEach((p,i)=>{if(i){const q=pts[i-1];ln(q.x,q.y,p.x,p.y,C.bl,1.8)}});pts.forEach(p=>circ(p.x,p.y,4.4,{f:C.wh,s:C.bl,lw:1.8}))}
  c.y=yy+h+g})}};
 
+/* =====================================================================
+   USER FLOW
+   ===================================================================== */
 const uf=()=>{if(!S.uf||typeof S.uf!='object'||A(S.uf))S.uf={};if(!A(S.uf.n))S.uf.n=[];S.uf.n=S.uf.n.filter(z=>z&&typeof z=='object').slice(0,24);return S.uf};
 const UFK=[['start','Début'],['step','Étape'],['dec','Décision'],['end','Fin']];
 const UFX=[{t:'Arrivée',k:'start'},{t:'Accueil',k:'step'},{t:'Besoin clair ?',k:'dec',alt:'Blog / FAQ',ret:'1'},{t:'Services',k:'step'},{t:'Étude de cas',k:'step'},{t:'Contact',k:'step'},{t:'Confirmation',k:'end'}];
@@ -109,6 +124,9 @@ pdf(c){const{sect,need,empty,CW}=c;sect('uf','User flow');const N=uf().n.filter(
 if(!N.length){empty('User flow non renseigné.');return}
 const fl=flow(N.map(z=>({...z})),CW);need(fl.h+4);toPDF(c,fl.sh,c.M,c.y);c.y+=fl.h+10}};
 
+/* =====================================================================
+   SITEMAP EN ARBRE
+   ===================================================================== */
 function smForest(){const roots=[],st=[];(S.map||[]).forEach(x=>{if(!x||typeof x!='object')return;const d=Math.max(0,+x.d||0),nd={t:String(x.t||'').trim()||'Page sans titre',c:[],d,dep:0};while(st.length&&st[st.length-1].d>=d)st.pop();if(st.length){const p=st[st.length-1];nd.dep=p.dep+1;p.c.push(nd)}else roots.push(nd);st.push(nd)});return roots}
 const flat=(n,out=[])=>{n.c.forEach(k=>{out.push(k);flat(k,out)});return out};
 function smLayout(root,W){setPal();const gap=14,mc=Math.max(1,Math.min(6,Math.floor((W-8+gap)/(88+gap)))),kids=root.c,nk=kids.length,rw=Math.min(180,Math.max(104,mt(root.t,9.6,1)+34)),rh=28,segs=[],S1='#9DB4DD';
@@ -138,6 +156,9 @@ const SMAP={preview(){const W=640,r=smShapes(W);return`<div class="card"><h3>Ape
 pdf(c){const{sect,need,empty,CW,M}=c;sect('map','Sitemap');const T=smForest();if(!T.length){empty('Aucune page.');return}
 T.forEach(root=>{smLayout(root,CW).forEach(sg=>{need(sg.h+2);toPDF(c,sg.sh,M,c.y);c.y+=sg.h});c.y+=14})}};
 
+/* =====================================================================
+   SYNTHÈSE AUTOMATIQUE : matrice de priorisation + checklist
+   ===================================================================== */
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const HEAVY=/refonte|architecture|facette|crawl|mobile|vitesse|core web|lcp|performance|accessib|parcours|navigation|migration|https|hierarchie|conversion|formulaire|responsive/,LIGHT=/\balt\b|meta|title|balise|\bh1\b|titre|robots|sitemap|ancre|favicon|canonical|langue|\burl\b|libelle|cta|appel a l.action|coordonnees|mentions/;
 const effort=t=>{const s=norm(t);return HEAVY.test(s)?3:LIGHT.test(s)?1:2};
@@ -173,6 +194,7 @@ tx('Léger',x0,y0+H+13,7.4,{c:C.lt});txr('Lourd',x0+W,y0+H+13,7.4,{c:C.lt});txc(
 const nb=blk('Impact estimé d’après la note et le poids de chaque critère ; effort estimé d’après le type d’intervention. Les actions de l’onglet Priorisation gardent l’impact et l’effort que tu as saisis.',M,y0+H+26,CW,7.8,{c:C.mu});c.y=y0+H+26+nb+6},
 check(c){const{sect,need,tx,txr,box,ln,C,M,CW,BOT,blk,wrap}=c;const L=list().filter(z=>z.ph!='skip');if(!L.length)return;
 sect('ack','Checklist des améliorations');const lw=CW-44-96,gs=SYG.map(([k,name])=>({name,it:L.filter(z=>z.src==k)})).filter(g=>g.it.length);
+/* tient sur une seule page : on resserre la mise en page tant que ça déborde */
 const dims=m=>({sz:m==2?8.6:9.3,pad:m==2?5:12,hd:m==2?28:36,notes:m==0}),rowH=(z,d)=>{const nl=wrap(z.t,d.sz,0,lw).length,nt=d.notes&&z.note?Math.min(2,wrap(z.note,7.6,0,lw).length):0;return nl*d.sz*1.33+nt*10.4+d.pad},tot=d=>gs.reduce((a,g)=>a+d.hd+g.it.reduce((q,z)=>q+rowH(z,d),0)+8,0);
 let m=0;while(m<2&&tot(dims(m))>BOT-c.y)m++;const d=dims(m);
 gs.forEach((g,gi)=>{need(d.hd+rowH(g.it[0],d));tx(String(gi+1).padStart(2,'0'),M,c.y+14,9,{b:1,c:C.bl});tx(g.name,M+24,c.y+14.5,m==2?12:13,{b:1,c:C.ch});c.y+=d.hd;
@@ -182,6 +204,7 @@ gs.forEach((g,gi)=>{need(d.hd+rowH(g.it[0],d));tx(String(gi+1).padStart(2,'0'),M
   if(d.notes&&z.note){const w=wrap(z.note,7.6,0,lw);w.slice(0,2).forEach((l,i)=>tx(i==1&&w.length>2?cut(l+' …',7.6,0,lw):l,M+40,yy+1.4+lh+9+i*10.4,7.6,{c:C.mu}))}
   txr(TAG[z.ph]||'',M+CW,yy+11,7.8,{c:C.mu});c.y+=h});c.y+=8})}};
 
+/* ---------- actions de l'interface ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-xa]');if(!b)return;const[m,op,i,d]=b.dataset.xa.split(':');
 if(m=='em'&&op=='fill'){const x=em(),g=k=>(S.a&&A(S.a[k])?S.a[k]:[]).map(z=>String(z.t||z.x||'').trim()).filter(Boolean).join('\n');if(!String(x.frus||'').trim())x.frus=g('fru');if(!String(x.bes||'').trim())x.bes=g('bes')}
 else if(m=='uj'){const a=uj().st;if(op=='add'){if(a.length<8)a.push(nsx())}else if(op=='del'){if(a.length>2)a.splice(+i,1)}else if(op=='mv'){const j=+i+ +d;if(j>=0&&j<a.length)[a[+i],a[j]]=[a[j],a[+i]]}}

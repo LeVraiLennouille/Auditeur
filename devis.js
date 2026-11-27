@@ -1,3 +1,7 @@
+/* ---- Devis : convertit la priorisation en jours et en montant ----
+   Réglages dans S.dv : {tjm : taux journalier, d : [jours pour un effort 1 à 4], tva : '0' (non applicable) ou un taux, cond : conditions}.
+   Par action (S.pr) : dj = jours saisis à la main (sinon déduits de l'effort), dq = '1' pour inclure ou '0' pour exclure
+   (sans valeur : incluse sauf si faite ou à écarter). */
 (()=>{
 window.PG=window.PG||{};
 const DFLT=['0.25','0.5','1.5','3'],PHN={now:'Maintenant',next:'Ensuite',later:'Plus tard',skip:'À écarter'};

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Un tableau de bord pour piloter ton audit, du persona à la restitution.">
-<meta name="theme-color" content="#28A745">
+<meta name="theme-color" content="#0A4AB5">
 <title>Audit UX – Tableau de bord</title>
 <link rel="canonical" href="https://audits.lennouille.fr/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -22,6 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="fonts/Syne.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Montserrat.ttf" as="font" type="font/ttf" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LennAudits","url":"https://audits.lennouille.fr/","description":"Un tableau de bord pour piloter ton audit, du persona à la restitution.","inLanguage":"fr","applicationCategory":"DesignApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Lenny Gadroy","url":"https://lennouille.fr/"},"publisher":{"@type":"Organization","name":"Lennouille","url":"https://lennouille.fr/"},"image":"https://audits.lennouille.fr/assets/og.png","alternateName":"Auditeur"}</script>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -33,7 +34,7 @@
 <div class="ReadingProgress" id="rp"></div>
 <div class="app">
 <nav class="rail" aria-label="Sections de l’audit">
-<button class="rail-brand" data-s="dash"><img class="mark" src="assets/icon.svg" alt="" width="44" height="44"><span class="LogoTx">Auditeur</span></button>
+<button class="rail-brand" data-s="dash" aria-label="Lennouille – Audits, tableau de bord"><img class="mark" src="assets/mark.svg" alt="" width="44" height="44"><img class="lockup lk-l" src="assets/lennouille.svg" alt="" width="145" height="26"><img class="lockup lk-d" src="assets/lennouille-white.svg" alt="" width="145" height="26"><span class="LogoTx">Audits</span></button>
 <button class="AuditSwitch" id="asw" data-m="mgr" aria-haspopup="dialog"><span class="cap">Mes audits</span><span class="nm"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
 <p class="BkLine" id="bkline"></p>
 <ul class="rail-nav"><li><button class="rail-btn" data-s="dash"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="lb">Tableau de bord</span></button></li></ul>

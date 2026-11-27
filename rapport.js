@@ -1,9 +1,14 @@
+/* ---- Rapport client : identité (nom, titre, couleur, logo), synthèse, constats clés, export HTML et CSV ----
+   Réglages dans S.rp {brand, title, color, logo (JPEG en data URL), intro, key[] (constats clés choisis)}.
+   Le PDF (script.js) lit ces réglages via RP.cfg(), RP.accent(), RP.pdfLogo() et RP.pdfSyn().
+   Le rapport HTML reprend les pages cochées dans la fenêtre d'export, figées, avec feuille de style intégrée : un seul fichier. */
 (()=>{
 const RLAB={seo:'SEO',co:'Contenu',ux:'UX'};
 const hexOk=v=>{v=String(v||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');return/^[0-9a-f]{6}$/i.test(v)?'#'+v.toUpperCase():''};
 const mix=(h,t,a)=>{h=h.replace('#','');t=t.replace('#','');return[0,2,4].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-a)+parseInt(t.slice(i,i+2),16)*a).toString(16).padStart(2,'0')).join('').toUpperCase()};
 const cfg=()=>{const r=S.rp||{};return{brand:String(r.brand||'').trim(),title:String(r.title||'').trim(),color:hexOk(r.color),intro:String(r.intro||'').trim(),logo:/^data:image\/jpeg;base64,/.test(r.logo||'')?r.logo:''}};
 
+/* ---- Constats clés et premières actions ---- */
 function cands(){const a=[];['seo','co','ux'].forEach(k=>(S.nt[k]||[]).forEach(z=>{if((z.x||'').trim()&&!z.rs)a.push({id:k+'|'+(z.t||''),k,sec:RLAB[k],t:z.t||'Sans titre',x:z.x.trim(),ev:z.ev})}));
 if(window.NL)NL.H.forEach((h,i)=>{const v=NL.sv(i);if(v!=null&&v>=3)a.push({id:'nl|'+i,k:'nl',sec:'Nielsen',t:'Heuristique '+(i+1)+' · '+h[0],x:NL.nt(i)||'Gravité '+v+' sur 4 : '+NL.SL[v],sev:v,ev:NL.evs(i)})});return a}
 function keyFindings(){const c=cands(),sel=(S.rp&&Array.isArray(S.rp.key)?S.rp.key:[]).map(id=>c.find(z=>z.id==id)).filter(Boolean).slice(0,5);
@@ -11,12 +16,15 @@ if(sel.length)return{list:sel,auto:0};
 const sc=k=>rated(k)?score(k):101,nl=c.filter(z=>z.k=='nl').sort((a,b)=>b.sev-a.sev),gr=c.filter(z=>z.k!='nl').sort((a,b)=>sc(a.k)-sc(b.k));return{list:[...nl,...gr].slice(0,5),auto:1}}
 function firstActions(){const a=S.pr.filter(z=>(z.t||'').trim()&&z.st!='done'),q=a.filter(z=>phase(z)=='now');return(q.length?q:a.slice().sort((x,y)=>(+y.i||0)-(+x.i||0))).slice(0,5)}
 
+/* ---- Logo : réduit et converti en JPEG sur fond blanc ---- */
 async function logoFrom(file){if(!/^image\//.test(file.type||''))throw new Error('Ce fichier n’est pas une image');
 let src;try{src=await createImageBitmap(file)}catch(e){src=await new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>ko(new Error('Image illisible'));im.src=u})}
 const w0=src.width||src.naturalWidth,h0=src.height||src.naturalHeight;if(!w0||!h0)throw new Error('Image illisible');
 const k=Math.min(1,480/w0,160/h0),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(src,0,0,w,h);return c.toDataURL('image/jpeg',.9)}
 function pdfLogo(EVI,jpgDim){const l=cfg().logo;if(!l)return;try{const bin=atob(l.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const d=jpgDim(u);if(d&&(d.n==1||d.n==3))EVI.__logo={bin,w:d.w,h:d.h,cs:d.n==1?'DeviceGray':'DeviceRGB'}}catch(e){}}
+/* Couleur d'accent du PDF : on remplace les teintes vertes de la palette (objets modifiés sur place) */
 function accent(C,G,hx){const c=cfg().color;if(!c)return;const t=a=>hx(mix(c,'#FFFFFF',a));C.bl=hx(c.slice(1));C.db=hx(mix(c,'#000000',.25));C.soft=t(.82);G.bl.t=t(.9);G.bl.a=C.bl;G.am.t=t(.82);G.am.a=C.db;G.vi.t=t(.9);G.vi.a=C.bl;G.gr.t=t(.93);G.gr.a=hx(mix(c,'#FFFFFF',.35))}
+/* Section « Synthèse » du PDF */
 function pdfSyn(c){const{sect,need,tx,blk,hg,notes,table,empty,M,CW,G}=c,cf=cfg(),rv=resolved();sect('syn','Synthèse','Rapport');
 if(cf.intro){const h=hg(cf.intro,CW,10);need(h+16);blk(cf.intro,M,c.y,CW,10,{c:c.C.mu});c.y+=h+16}
 const kf=keyFindings();need(40);tx('LES CONSTATS CLÉS',M,c.y+8,8,{b:1,c:c.C.bl});c.y+=22;
@@ -26,7 +34,8 @@ table(['Action','Impact','Effort','Échéance'],fa.map(z=>[z.t,z.i?IMP[+z.i-1]||
 if(rv.length){c.y+=6;need(60);tx('CORRECTIONS DÉJÀ APPORTÉES',M,c.y+8,8,{b:1,c:c.C.bl});c.y+=22;table(['Constat résolu','Section','Date'],rv.map(r=>[r.t,r.sec,new Date(r.rs).toLocaleDateString('fr-FR')]),{w:[CW-190,90,100]})}
 const dv=window.DV?DV.totals():null;if(dv&&dv.n&&dv.c.tjm){c.y+=6;const m='Chiffrage indicatif des actions restantes : '+DV.jf(dv.d)+' jour(s), '+DV.eur(dv.ht)+' HT (détail dans la section Devis).',h=hg(m,CW,9);need(h+12);blk(m,M,c.y+4,CW,9,{b:1});c.y+=h+12}}
 
-const col0='#28A745';
+/* ---- Page de réglages ---- */
+const col0='#0A4AB5';
 function page(){const r=S.rp||{},cf=cfg(),kf=keyFindings(),all=cands(),sel=new Set(Array.isArray(r.key)?r.key:[]),full=sel.size>=5;
 return sec('Rapport client','Personnalise l’identité du rapport, choisis les constats clés de la synthèse, puis exporte-le en PDF, en HTML ou en CSV.',
 `<div class="card"><h3>Identité du rapport</h3><div class="g2">${L('Nom affiché',I('rp.brand','Lennouille'))}${L('Titre du rapport',I('rp.title','Audit UX'))}</div>
@@ -40,11 +49,12 @@ if(t.dataset.rpk!==undefined){S.rp=S.rp||{};let a=Array.isArray(S.rp.key)?S.rp.k
 if(t.dataset.rpl!==undefined){const f=t.files&&t.files[0];t.value='';if(!f)return;try{const d=await logoFrom(f);S.rp=S.rp||{};S.rp.logo=d;save();show(cur,1)}catch(x){const er=document.getElementById('rpErr');if(er)er.textContent=x.message||'Image illisible'}}});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-rpa]');if(!b)return;S.rp=S.rp||{};if(b.dataset.rpa=='color0')S.rp.color='';if(b.dataset.rpa=='logo0')S.rp.logo='';save();show(cur,1)});
 
-const CSS=`:root{--tx:#1b1b19;--mu:#6b6a64;--bd:#dedcd4;--bg:#faf9f6;--cd:#f2f1ec;--ac:#28A745}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* ---- Rapport HTML ---- */
+const CSS=`:root{--tx:#0A1A4D;--mu:#3A4A7A;--bd:#CFE3FB;--bg:#F4F8FE;--cd:#E3EEFC;--ac:#0A4AB5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .rp{max-width:980px;margin:0 auto;padding:48px 24px 80px}h1,h2,h3{line-height:1.2;margin:0}
 .rp-cover{padding:24px 0 36px;border-bottom:2px solid var(--tx);margin-bottom:12px}.rp-logo{display:block;max-height:60px;max-width:240px;margin:0 0 22px;border-radius:6px}.rp-brand{font-weight:700;margin:0 0 18px}.rp-eb,.Eyebrow{display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-bottom:8px}
-.rp-cover h1{font-size:2.6rem;font-weight:700}.rp-cover p{color:var(--mu);margin:10px 0 0}.rp-cover .rp-sub{font-size:1.2rem;color:var(--tx);font-weight:600}
+.rp-cover h1{font-family:Syne,Montserrat,system-ui,sans-serif;font-size:2.6rem;font-weight:700}.rp-cover p{color:var(--mu);margin:10px 0 0}.rp-cover .rp-sub{font-size:1.2rem;color:var(--tx);font-weight:600}
 .rp-sec{padding:36px 0;border-bottom:1px solid var(--bd);break-inside:auto}.rp-sec:last-child{border:0}.rp-intro{font-size:1.05rem;max-width:760px;white-space:pre-wrap;margin:0 0 22px}
 .MainTitle{font-size:1.9rem;font-weight:700;margin:0 0 8px}.MainDesc,.Hint,.mu{color:var(--mu)}.MainDesc{margin:0 0 20px}.Hint{font-size:.88rem;margin:6px 0}
 .card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;margin:0 0 16px;break-inside:avoid}.card h3{font-size:1.05rem;margin:0 0 10px}
@@ -54,9 +64,9 @@ const CSS=`:root{--tx:#1b1b19;--mu:#6b6a64;--bd:#dedcd4;--bg:#faf9f6;--cd:#f2f1e
 .rp-scores span,.SaStat span{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--mu)}.rp-scores b,.SaStat b{font-size:1.4rem}
 .BpRes{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}.BpGrid,.NlGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.BpTr article{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--bd)}.BpTr h3{font-size:1.15rem;margin:0 0 8px}.BpTr p{margin:0 0 8px;font-size:.92rem}
 .BpVal{margin:6px 0 0;color:var(--mu);font-size:.85rem}.BpLeg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0}.BpKey{font-size:.8rem;color:var(--mu)}.BpKey::before{content:"";display:inline-block;width:18px;border-top:3px solid var(--c,var(--ac));vertical-align:middle;margin-right:6px}
-.BpKey.rw{--c:#D98E04}.BpKey.rc0{--c:#2F6FEB}.BpKey.rc1{--c:#8B5CF6}.BpKey.rc2{--c:#0E9F9F}.BpKey.rc3{--c:#6B7280}
-.Radar{width:100%;max-width:440px;height:auto;display:block}.Radar .rg{fill:none;stroke:#d5d3cc;stroke-width:1}.Radar .rd{fill:var(--ac);fill-opacity:.18;stroke:var(--ac);stroke-width:2}.Radar .rp{fill:var(--ac)}.Radar .rl{font:600 11px system-ui,sans-serif;fill:#1b1b19}.Radar .rv{font-weight:400;fill:#6b6a64;font-size:10px}
-.Radar .rx{fill:none;stroke-width:1.8}.Radar .rw{stroke:#D98E04;stroke-dasharray:6 4}.Radar .rc0{stroke:#2F6FEB}.Radar .rc1{stroke:#8B5CF6}.Radar .rc2{stroke:#0E9F9F}.Radar .rc3{stroke:#6B7280}.Radar .rq{stroke:none}.Radar .rq.rw{fill:#D98E04}.Radar .rq.rc0{fill:#2F6FEB}.Radar .rq.rc1{fill:#8B5CF6}.Radar .rq.rc2{fill:#0E9F9F}.Radar .rq.rc3{fill:#6B7280}
+.BpKey.rw{--c:#B45309}.BpKey.rc0{--c:#2F6FEB}.BpKey.rc1{--c:#8B5CF6}.BpKey.rc2{--c:#0E9F9F}.BpKey.rc3{--c:#6B7280}
+.Radar{width:100%;max-width:440px;height:auto;display:block}.Radar .rg{fill:none;stroke:#d5d3cc;stroke-width:1}.Radar .rd{fill:var(--ac);fill-opacity:.18;stroke:var(--ac);stroke-width:2}.Radar .rp{fill:var(--ac)}.Radar .rl{font:600 11px system-ui,sans-serif;fill:#0A1A4D}.Radar .rv{font-weight:400;fill:#3A4A7A;font-size:10px}
+.Radar .rx{fill:none;stroke-width:1.8}.Radar .rw{stroke:#B45309;stroke-dasharray:6 4}.Radar .rc0{stroke:#2F6FEB}.Radar .rc1{stroke:#8B5CF6}.Radar .rc2{stroke:#0E9F9F}.Radar .rc3{stroke:#6B7280}.Radar .rq{stroke:none}.Radar .rq.rw{fill:#B45309}.Radar .rq.rc0{fill:#2F6FEB}.Radar .rq.rc1{fill:#8B5CF6}.Radar .rq.rc2{fill:#0E9F9F}.Radar .rq.rc3{fill:#6B7280}
 .rp-lv{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--bd);color:var(--mu)}.rp-lv.l0{background:#f8d7d3;color:#8a1c14}.rp-lv.l1{background:#fde9c8;color:#8a5a00}.rp-lv.l2{background:#dbe9fb;color:#1d4e9e}.rp-lv.l3{background:#d6f0dd;color:#1f6b32}
 .rp-score{font-size:1.1rem;margin:0 0 14px}.rp-note{color:var(--mu);font-size:.85rem}.rp-ct{margin:0 0 14px;break-inside:avoid}.rp-ct h3{font-size:1rem;margin:0 0 4px}.rp-ct p{margin:0;white-space:pre-wrap}.rp-tag{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:var(--ac);color:#fff;font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle}
 .rp-evs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.rp-evs figure{margin:0;max-width:300px}.rp-evs img{display:block;max-width:100%;border:1px solid var(--bd);border-radius:8px}.rp-evs figcaption{font-size:.78rem;color:var(--mu);margin-top:3px}
@@ -100,7 +110,7 @@ async function build(keys){await loadImgs();
 const cf=cfg(),name=(S.site&&S.site.n)||'Audit',u=(S.site&&S.site.u)||'',d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const sc=['seo','co','ux'].filter(k=>rated(k)).map(k=>`<div><span>${RLAB[k]}</span><b>${score(k)} %</b></div>`).join('');
 const body=keys.map(sectionOf).join('');
-return `<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(cf.title||'Rapport d’audit')} · ${esc(name)}</title><style>${CSS}${cf.color?':root{--ac:'+cf.color+'}':''}</style></head><body><main class="rp"><header class="rp-cover">${cf.logo?`<img class="rp-logo" src="${cf.logo}" alt="${esc(cf.brand||'Logo')}">`:''}${cf.brand&&!cf.logo?`<p class="rp-brand">${esc(cf.brand)}</p>`:''}<span class="rp-eb">Rapport d’audit</span><h1>${esc(name)}</h1>${cf.title?`<p class="rp-sub">${esc(cf.title)}</p>`:''}<p>${esc(d)}${u?' · '+esc(u):''}</p>${sc?`<div class="rp-scores">${sc}</div>`:''}</header>${body}</main></body></html>`}
+return `<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(cf.title||'Rapport d’audit')} · ${esc(name)}</title><style>@font-face{font-family:Syne;src:url(https://audits.lennouille.fr/fonts/Syne.ttf);font-weight:400 800;font-display:swap}@font-face{font-family:Montserrat;src:url(https://audits.lennouille.fr/fonts/Montserrat.ttf);font-weight:100 900;font-display:swap}${CSS}${cf.color?':root{--ac:'+cf.color+'}':''}</style></head><body><main class="rp"><header class="rp-cover">${cf.logo?`<img class="rp-logo" src="${cf.logo}" alt="${esc(cf.brand||'Logo')}">`:''}${cf.brand&&!cf.logo?`<p class="rp-brand">${esc(cf.brand)}</p>`:''}<span class="rp-eb">Rapport d’audit</span><h1>${esc(name)}</h1>${cf.title?`<p class="rp-sub">${esc(cf.title)}</p>`:''}<p>${esc(d)}${u?' · '+esc(u):''}</p>${sc?`<div class="rp-scores">${sc}</div>`:''}</header>${body}</main></body></html>`}
 
 function csv(){
 const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""').replace(/\r?\n/g,' ')+'"',rows=[['Section','Type','Titre','Détail','Gravité ou impact','Effort','Statut','Responsable','Échéance','Jours estimés','Montant HT']];

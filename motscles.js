@@ -1,3 +1,6 @@
+/* ---- Mots-clés cibles par page : où le mot-clé visé apparaît (title, H1, URL, meta, début du texte, alt, sous-titres) ----
+   Données dans S.kw : {items : [{u : page, k : mot-clé}], cmp : '1' pour comparer aux concurrents, res : dernière analyse}.
+   La lecture des pages passe par le moteur de seoauto.js (SEOA). Chaque emplacement vaut : ok (expression exacte), part (tous les mots, pas dans l'ordre), no. */
 (()=>{
 window.PG=window.PG||{};
 const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();

@@ -1,3 +1,5 @@
+/* ---- Vérificateur de contraste WCAG (carte ajoutée à l'Audit UX) ----
+   Rapport de contraste entre deux couleurs : AA texte normal 4,5, texte large 3, AAA 7 et 4,5, composants d'interface 3. */
 (()=>{
 let FG='#1F2937',BG='#FFFFFF';
 const hex=v=>{v=String(v||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');return/^[0-9a-f]{6}$/i.test(v)?'#'+v.toUpperCase():null};

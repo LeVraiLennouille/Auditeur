@@ -1,3 +1,6 @@
+/* ---- Heuristiques de Nielsen : 10 critères notés par gravité (0 à 4), envoyés vers la priorisation ----
+   Données dans S.nl.items[0..9] : {s : gravité (vide = non évalué), n : observations, ev : preuves visuelles}.
+   Chargé avant script.js : S, save, sec, SEL, T… ne sont lus qu'à l'appel. */
 (()=>{
 const H=[
 ['Visibilité de l’état du système','Le système informe l’utilisateur de ce qui se passe, par un retour approprié et dans un délai raisonnable.'],
@@ -16,6 +19,7 @@ const IT=i=>(S.nl&&Array.isArray(S.nl.items)&&S.nl.items[i])||{};
 const sv=i=>{const v=IT(i).s;return v===undefined||v===null||v===''||isNaN(+v)?null:Math.max(0,Math.min(4,Math.round(+v)))};
 const nt=i=>String(IT(i).n||'').trim();
 const evs=i=>Array.isArray(IT(i).ev)?IT(i).ev:[];
+/* Normalise S.nl : 10 éléments, anciennes clés s0..s9 / n0..n9 converties, preuves nettoyées (appelé par fixS) */
 function fix(){const n=S.nl;if(!n||typeof n!='object')return;
 if(!Array.isArray(n.items)){n.items=H.map((_,i)=>({s:n['s'+i]===undefined?'':n['s'+i],n:n['n'+i]||'',ev:[]}));for(let i=0;i<10;i++){delete n['s'+i];delete n['n'+i]}}
 n.items=n.items.slice(0,10);while(n.items.length<10)n.items.push({s:'',n:'',ev:[]});

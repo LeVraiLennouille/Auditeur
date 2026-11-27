@@ -1,3 +1,6 @@
+/* ---- Checklist RGAA 4.1 : les 106 critères, suivis un par un (conforme, non conforme, non applicable) ----
+   Données dans S.ra : {s : {'1_1' : 'C' | 'NC' | 'NA'}, n : {'1_1' : remarque}, hint : suggestions de la dernière analyse, f : filtre, o : thématiques ouvertes}.
+   Intitulés : formulations courtes d'après le référentiel RGAA 4.1.2 (DINUM). Une partie des critères ne se vérifie qu'à la main. */
 (()=>{
 window.PG=window.PG||{};
 const TH=[
