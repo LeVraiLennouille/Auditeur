@@ -753,3 +753,24 @@ h3,.hd b,.StatLabel{font-family:var(--font);font-weight:700}
 .SubHead{margin:32px 0 14px}.SubHead h2{font-size:1.3rem;margin:0 0 4px}.SubHead .Hint{margin:0}
 .SmxCard{margin-bottom:16px}.SmxRow .f{flex:1 1 320px}.SmxRow .BtnSolid{margin-bottom:12px}
 .SmxMsg{margin:12px 0 0;font-size:.9rem;color:var(--OkTx)}.SmxMsg.err{color:var(--DangerTx)}
+
+/* ---- Assistant IA ---- */
+.AsBtn{position:fixed;right:20px;bottom:20px;z-index:60;padding:12px 18px;border:0;border-radius:999px;background:var(--Primary,#2F6FEB);color:#fff;font:600 14px/1 var(--font,system-ui);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.AsBtn:focus-visible,.AsX:focus-visible,.AsSend:focus-visible,.AsSave:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.AsPanel{position:fixed;right:20px;bottom:76px;z-index:60;width:min(420px,calc(100vw - 24px));height:min(600px,calc(100vh - 110px));display:flex;flex-direction:column;background:Canvas;color:CanvasText;border:1px solid color-mix(in srgb,CanvasText 20%,transparent);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden;font:14px/1.45 var(--font,system-ui)}
+.AsPanel[hidden]{display:none}
+.AsPanel header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid color-mix(in srgb,CanvasText 15%,transparent)}
+.AsX{border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px}
+.AsMsgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.AsM{margin:0;padding:8px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.AsM.me{align-self:flex-end;background:var(--Primary,#2F6FEB);color:#fff}
+.AsM.bot{align-self:flex-start;background:color-mix(in srgb,CanvasText 8%,transparent)}
+.AsM.err{outline:2px solid #B91C1C}
+.AsKey,.AsForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid color-mix(in srgb,CanvasText 15%,transparent)}
+.AsKey{flex-wrap:wrap}.AsKey label{flex-basis:100%;font-weight:600}.AsKey[hidden]{display:none}
+.AsKey input,.AsForm textarea{flex:1;min-width:0;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,CanvasText 35%,transparent);border-radius:8px;padding:8px}
+.AsForm textarea{resize:none}
+.AsSend,.AsSave{border:0;border-radius:8px;padding:8px 14px;background:var(--Primary,#2F6FEB);color:#fff;font:600 14px var(--font,system-ui);cursor:pointer}
+.AsSend:disabled{opacity:.5;cursor:wait}
+.AsRoot .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media print{.AsRoot{display:none}}

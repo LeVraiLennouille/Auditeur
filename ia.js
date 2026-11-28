@@ -74,7 +74,7 @@ const norm=t=>str(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'
 function applyAudit(r,url){
   const g=r.grilles||{};
   ['seo','co','ux'].forEach(k=>{(g[k]||[]).forEach(z=>{const row=(S.au[k]||[])[num(z&&z.i,0,999)];if(!row||row.h)return;const s=num(z.s,0,3);
-      if(s!=null&&(OV||row.s===''||row.s==null)){row.s=s;if(str(z.n))row.n=(OV||!str(row.n)?'[IA] ':'')+str(z.n)}});
+      if(s!=null&&(OV||row.s===''||row.s==null)){row.s=s;if(str(z.n))row.n=str(z.n)}});
     const it=((r.constats||{})[k]||[]).filter(z=>z&&str(z.t)&&str(z.x)).slice(0,6),cur=S.nt[k]||[],have=new Set(cur.map(z=>norm(z.t))),nw=it.filter(z=>!have.has(norm(z.t)));
     if(nw.length)S.nt[k]=[...cur.filter(z=>str(z.t)||str(z.x)),...nw.map(z=>({t:str(z.t),x:str(z.x)}))]});
   if(window.NL){NL.fix();(r.nielsen||[]).slice(0,10).forEach((z,i)=>{const it=S.nl.items[i];if(!it||!z)return;const s=num(z.s,0,4);if(s!=null&&(OV||(it.s===''&&!str(it.n)))){it.s=s;it.n=lines(z.n)}})}
@@ -119,6 +119,18 @@ async function run(){
   ST.busy=0;ST.err='';save();show(cur,1);
 }
 
+/* ---------- régénération d'une partie (utilisée par l'assistant) ---------- */
+async function part(n){
+  const p=P();if(!p.key)throw new Error('clé API Gemini manquante');
+  let url=str(S.site.u);if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+  if(!url)throw new Error('URL du site non renseignée');
+  const ctx=await pageCtx(url),cc=[];
+  await Promise.all(S.conc.filter(x=>/^https?:\/\//i.test(str(x.u))).slice(0,4).map(async x=>{try{cc.push({n:str(x.n)||x.u,...await pageCtx(str(x.u),1)})}catch(e){}}));
+  const b=base(str(S.site.n),ctx,cc);OV=1;
+  try{if(n=='users')applyUsers(await gem(pUsers(b)));else if(n=='market')applyMarket(await gem(pMarket(b)));else if(n=='audit')applyAudit(await gem(pAudit(b,S.sa&&S.sa.page)),url);else throw new Error('partie inconnue')}finally{OV=0}
+  save();show(cur,1);
+}
+
 /* ---------- carte du tableau de bord ---------- */
 const card=()=>{const p=P();return `<div class="card SaCard IaCard"><h3>Tout automatiser (IA Gemini)</h3><p class="Hint">Renseigne l’URL : l’analyse locale remplit le SEO, l’accessibilité, le RGPD et la charte, puis Gemini rédige persona, carte d’empathie, parcours, user flow, concurrents, SWOT, PESTEL, Porter, comparatifs, grilles et constats, Nielsen, marque, sitemap, questionnaire et introduction du rapport. La priorisation est ensuite remplie. Seuls les champs vides sont remplis. Le texte de la page et des concurrents est envoyé à Google : relis ce que l’IA a écrit avant de livrer l’audit.</p>
 <div class="SaRow">${L('Nom du site',I('site.n','Nom du site'))}${L('URL du site audité',I('site.u','https://'))}</div>
@@ -131,5 +143,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-ia=r
 document.addEventListener('input',e=>{const t=e.target,a=t.dataset&&t.dataset.ia;if(a=='key'||a=='model'){const p=P();p[a]=t.value.trim();if(a=='model'&&!p.model)p.model=DEFP.model;PW(p)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ia=='over'){const p=P();p.over=t.checked?1:0;PW(p)}});
 if(CID=='dash')show('dash',1);
-window.IA={run,applyUsers,applyMarket,applyAudit};
+window.IA={run,part,state:()=>ST,key:()=>P().key,model:()=>P().model,applyUsers,applyMarket,applyAudit};
 })();
