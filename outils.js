@@ -152,7 +152,62 @@ for(let r=0;r<nr;r++){const it=kids.slice(r*cols,(r+1)*cols),sh=[],busY=r?8:rh+1
 return segs}
 function smShapes(W){const all=[];let y=0;smForest().forEach(t=>{smLayout(t,W).forEach(sg=>{sg.sh.forEach(s=>all.push(shift(s,y)));y+=sg.h});y+=16});return{h:y,sh:all}}
 const shift=(s,dy)=>s.t=='path'?{...s,pts:s.pts.map(p=>[p[0],p[1]+dy])}:{...s,y:s.y+dy};
-const SMAP={preview(){const W=640,r=smShapes(W);return`<div class="card"><h3>Aperçu de l’arborescence</h3>${r.sh.length?`<div class="DiagWrap">${toSVG(r.sh,W,r.h,'Arborescence du site')}</div>`:'<p class="Empty">Ajoute des pages pour voir l’arborescence.</p>'}</div>`},
+
+/* =====================================================================
+   IMPORT AUTOMATIQUE DEPUIS UN SITEMAP .XML
+   Lecture directe du fichier (ou relais public si le site bloque le CORS), sans clé.
+   ===================================================================== */
+const SMX={u:null,proxy:1,busy:0,msg:'',err:0,prev:null};
+const smxDef=()=>{const u=String((S.site&&S.site.u)||'').trim();if(!u||u=='https://')return'';try{return new URL(/^https?:\/\//i.test(u)?u:'https://'+u).origin+'/sitemap.xml'}catch(e){return''}};
+const smxIsX=t=>/<(urlset|sitemapindex)/i.test(t);
+async function smxGet(url,proxy,ok){
+ let why='';
+ const go=async(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{signal:c.signal,cache:'no-store'})}finally{clearTimeout(t)}};
+ try{const r=await go(url,20000);if(r.ok){const tx=await r.text();if(ok(tx))return tx;why='le fichier n’est pas un sitemap XML (les .xml.gz ne sont pas lus)'}else why='le site répond '+r.status}catch(e){why=e.name=='AbortError'?'délai dépassé':'lecture directe bloquée par le navigateur (CORS)'}
+ if(!proxy)throw new Error(why+' — coche le relais public pour réessayer');
+ try{const r=await go('https://api.allorigins.win/raw?url='+encodeURIComponent(url),30000),tx=r.ok?await r.text():'';if(ok(tx))return tx}catch(e){}
+ throw new Error(why+', et le relais public n’a rien renvoyé d’exploitable')}
+const smxLocs=tx=>[...tx.matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)\s*(?:\]\]>)?\s*<\/loc>/gi)].map(m=>m[1].replace(/&amp;/g,'&'));
+const smxEXT=/\.(pdf|jpe?g|png|gif|webp|svg|ico|zip|xml|json|css|js|mp4|mp3|docx?|xlsx?|pptx?)$/i;
+const smxTitle=s=>{s=s.replace(/\.(html?|php|aspx?)$/i,'').replace(/[-_+]+/g,' ').replace(/\s+/g,' ').trim();return s?s.charAt(0).toUpperCase()+s.slice(1):'Page'};
+function smxTree(urls){
+ const root={ch:new Map()};
+ urls.forEach(u=>{let x;try{x=new URL(u)}catch(e){return}
+  const segs=x.pathname.split('/').filter(Boolean).map(s=>{try{return decodeURIComponent(s)}catch(e){return s}});
+  if(segs.length&&/^index\.(html?|php)$/i.test(segs[segs.length-1]))segs.pop();
+  let nd=root;segs.forEach(s=>{const k=s.toLowerCase();if(!nd.ch.has(k))nd.ch.set(k,{t:smxTitle(s),ch:new Map()});nd=nd.ch.get(k)})});
+ const out=[{t:'Accueil',d:0}],walk=(nd,d)=>nd.ch.forEach(c=>{out.push({t:c.t,d:Math.min(5,d)});walk(c,d+1)});
+ walk(root,1);return out}
+async function smxRun(){
+ const A0=S,fail=m=>{SMX.err=1;SMX.msg=m},val=SMX.u==null?smxDef():SMX.u;
+ let url=String(val||'').trim();
+ if(!url){fail('Indique l’adresse du sitemap (ou celle du site).');show(cur,1);return}
+ if(!/^https?:\/\//i.test(url))url='https://'+url;
+ let u0;try{u0=new URL(url)}catch(e){fail('Adresse invalide.');show(cur,1);return}
+ SMX.busy=1;SMX.err=0;SMX.msg='Lecture du sitemap…';show(cur,1);
+ try{
+  let sm=url;
+  if(!/\.xml$/i.test(u0.pathname)){sm=u0.origin+'/sitemap.xml';
+   try{const rb=await smxGet(u0.origin+'/robots.txt',SMX.proxy,t=>!/^\s*</.test(t)),mm=rb.match(/^\s*sitemap:\s*(\S+)/im);if(mm)sm=mm[1]}catch(e){}}
+  const tx=await smxGet(sm,SMX.proxy,smxIsX);let urls=[];
+  if(/<sitemapindex/i.test(tx)){for(const k of smxLocs(tx).filter(u=>!/image|video|news/i.test(u)).slice(0,12)){try{urls.push(...smxLocs(await smxGet(k,SMX.proxy,smxIsX)))}catch(e){}if(urls.length>=3000)break}}else urls=smxLocs(tx);
+  const host=new URL(sm).hostname.replace(/^www\./,''),seen=new Set(),ok=[];
+  urls.forEach(u=>{try{const x=new URL(u);if(!/^https?:$/.test(x.protocol)||x.hostname.replace(/^www\./,'')!=host||smxEXT.test(x.pathname))return;x.hash='';if(!seen.has(x.href)){seen.add(x.href);ok.push(x.href)}}catch(e){}});
+  if(!ok.length)throw new Error('aucune page exploitable dans '+sm);
+  let tree=smxTree(ok),cut=0;if(tree.length>300){cut=tree.length-300;tree=tree.slice(0,300)}
+  if(S!==A0)return;
+  SMX.prev=JSON.parse(JSON.stringify(S.map||[]));S.map=tree;save();
+  SMX.msg=ok.length+' page(s) lue(s) dans le sitemap → '+tree.length+' entrée(s) dans l’arborescence'+(cut?' ('+cut+' de plus ignorée(s), limite de 300)':'')+'. Les noms viennent des adresses : renomme-les au besoin.'
+ }catch(e){fail('Import impossible : '+(e.message||'échec'));}
+ SMX.busy=0;show(cur,1)}
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='smx-u')SMX.u=t.value;else if(t.id=='smx-p')SMX.proxy=t.checked?1:0});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='smx-u'&&!SMX.busy){e.preventDefault();smxRun()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-smx]');if(!b||SMX.busy)return;
+ if(b.dataset.smx=='undo'){if(SMX.prev){S.map=SMX.prev;SMX.prev=null;SMX.err=0;SMX.msg='Import annulé : l’arborescence précédente est restaurée.';save();show(cur,1)}}
+ else smxRun()});
+
+const SMAP={importer(){const v=SMX.u==null?smxDef():SMX.u;return`<div class="card SmxCard"><h3>Importer depuis le sitemap du site</h3><p class="Hint">Indique l’adresse du fichier .xml (ou simplement celle du site) : les pages sont lues puis rangées en arborescence d’après leurs URL. Remplace l’arborescence actuelle, avec un bouton pour annuler.</p><div class="SaRow SmxRow"><label class="f"><span>Adresse du sitemap</span><input id="smx-u" type="url" inputmode="url" placeholder="https://exemple.fr/sitemap.xml" value="${esc(v)}"></label><button class="BtnSolid sm" data-smx="run"${SMX.busy?' disabled':''}>${SMX.busy?'Lecture…':'Générer le sitemap'}</button></div><div class="SaSrc"><label class="ck"><input type="checkbox" id="smx-p"${SMX.proxy?' checked':''}><span>Relais public si la lecture directe est bloquée<small>allorigins.win reçoit l’adresse du sitemap</small></span></label></div>${SMX.msg?`<p class="SmxMsg${SMX.err?' err':''}" role="status">${esc(SMX.msg)}</p>`:''}${SMX.prev&&!SMX.busy?'<div class="Acts"><button class="Ghost" data-smx="undo">Annuler l’import</button></div>':''}</div>`},
+preview(){const W=640,r=smShapes(W);return`<div class="card"><h3>Aperçu de l’arborescence</h3>${r.sh.length?`<div class="DiagWrap">${toSVG(r.sh,W,r.h,'Arborescence du site')}</div>`:'<p class="Empty">Ajoute des pages pour voir l’arborescence.</p>'}</div>`},
 pdf(c){const{sect,need,empty,CW,M}=c;sect('map','Sitemap');const T=smForest();if(!T.length){empty('Aucune page.');return}
 T.forEach(root=>{smLayout(root,CW).forEach(sg=>{need(sg.h+2);toPDF(c,sg.sh,M,c.y);c.y+=sg.h});c.y+=14})}};
 

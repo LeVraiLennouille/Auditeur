@@ -748,3 +748,8 @@ h3,.hd b,.StatLabel{font-family:var(--font);font-weight:700}
 .bar i{background:linear-gradient(90deg,var(--DarkPrimary),var(--Hero3))}
 
 @media print{:root{--Link:#0A4AB5!important}}
+
+/* Profil détaillé (page Persona), Opportunités / Menaces (PESTEL), import de sitemap */
+.SubHead{margin:32px 0 14px}.SubHead h2{font-size:1.3rem;margin:0 0 4px}.SubHead .Hint{margin:0}
+.SmxCard{margin-bottom:16px}.SmxRow .f{flex:1 1 320px}.SmxRow .BtnSolid{margin-bottom:12px}
+.SmxMsg{margin:12px 0 0;font-size:.9rem;color:var(--OkTx)}.SmxMsg.err{color:var(--DangerTx)}
