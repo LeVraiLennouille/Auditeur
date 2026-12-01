@@ -185,3 +185,78 @@ tbody tr:nth-child(even) td{background:rgba(255,255,255,.04)}
 @media(max-width:860px){.Body{padding:36px 20px 80px}.NextUp{padding:32px 24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630' preserveAspectRatio='xMaxYMid slice'%3E%3Ccircle cx='940' cy='303' r='330' fill='none' stroke='white' stroke-opacity='.08' stroke-width='2'/%3E%3C/svg%3E"),radial-gradient(58% 94% at 66.7% -6.3%,rgba(79,160,238,.95) 0,rgba(79,160,238,0) 70%),linear-gradient(117deg,#002599 0%,#0A4AB5 55%,#207EDE 100%)}.StatsGrid{padding:36px 0}}
 @media(max-width:700px){.StepList{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* =====================================================================
+   CARDS — règles du Design System
+   · échelle 4/8 : padding 24, espacement interne 8/16, entre cartes 24
+   · un rayon par famille : cartes 12, bandeau 16, champs 8, pilules full
+   · élévation explicite : bordure par défaut, ombre seulement au survol
+   · Von Restorff : une seule carte mise en avant (la prochaine étape)
+   · Fitts : toute la carte est la cible ; état toujours icône + texte
+   ===================================================================== */
+:root{--card-pad:24px;--card-radius:12px;--card-gap:16px}
+
+/* Base commune : carte « outlined » */
+.card,.Card,.q,.pf,.TplCard,.nt,.RadarCard{padding:var(--card-pad);border-radius:var(--card-radius);border:1px solid var(--Borders);background:var(--Card);box-shadow:none}
+:root:not([data-theme="light"]) :is(.card,.Card,.q,.pf,.TplCard,.nt,.RadarCard){background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+:root[data-theme="light"] :is(.card,.Card,.q,.pf,.TplCard,.nt,.RadarCard){box-shadow:none}
+.card+.card,.card+.Card,.Card+.card{margin-top:24px}
+.card>h3:first-child,.Card>h3:first-child{margin:0 0 var(--card-gap);padding-bottom:12px;border-bottom:1px solid var(--Borders)}
+.card>*+*{margin-top:var(--card-gap)}
+.card>h3+*{margin-top:0}
+.card .g2,.card .g3{gap:var(--card-gap) 24px}
+.g2,.g3{gap:24px}
+
+/* Notes et sous-éléments : mêmes tokens, plus compacts */
+.nt,.q,.pf{padding:16px}
+.nt{border-left:3px solid var(--n,var(--Link))}
+:root:not([data-theme="light"]) .nt{background:rgba(255,255,255,.1)}
+
+/* Stats : à plat, sans cadre (voir plus haut) — on neutralise le padding */
+.StatsGrid .Stat{padding:0 12px;border:0;background:none;box-shadow:none}
+
+/* Bandeau hero : élevé, rayon xl */
+.NextUp{border-radius:16px}
+
+/* ---------- Carte de module : interactive ---------- */
+.OfferGrid{gap:24px}
+.Offer{position:relative;display:flex;flex-direction:column;gap:0;padding:var(--card-pad);border-radius:var(--card-radius);cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s,background .2s}
+.Offer>*{margin-top:0}
+.Offer .Status{order:0;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-family:var(--Display);font-weight:800;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--MinMuted)}
+.Offer .Status svg{flex:none}
+.Offer .Status.Done{color:#9BF0C0}
+:root[data-theme="light"] .Offer .Status.Done{color:#0E8A4F}
+.Offer h3{order:1;margin:12px 0 0;font-family:var(--Display);font-weight:700;font-size:1.25rem;line-height:1.2;color:var(--Tx);display:block;padding:0;border:0}
+.Offer h3::before{display:none}
+.Offer h3::after{display:none}
+.Offer p{order:2;margin:8px 0 0;color:var(--Mu);font-size:.875rem;line-height:1.55}
+.Offer .Meter{order:3;height:4px;margin-top:20px;border-radius:999px;background:var(--Borders);overflow:hidden}
+.Offer .Meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4FA0EE,#fff);transition:width .4s}
+:root[data-theme="light"] .Offer .Meter i{background:linear-gradient(90deg,#0A4AB5,#207EDE)}
+.Offer .Badge{order:4;align-self:flex-start;margin-top:10px;padding:0;border:0;background:none;font-weight:600;font-size:.75rem;color:var(--MinMuted)}
+.Offer .Link{order:5;margin-top:auto;padding:20px 0 0;color:var(--Tx);font-weight:700}
+/* cible entière cliquable (Fitts) */
+.Offer .Link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.Offer:hover{transform:translateY(-2px);border-color:var(--Tx);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.09))}
+:root[data-theme="light"] .Offer:hover{border-color:#207EDE;background:#fff;box-shadow:0 18px 36px -22px rgba(10,26,77,.35)}
+.Offer:active{transform:none}
+.Offer:hover .Link .Arrow{transform:translateX(5px)}
+.Offer:focus-within{outline:2px solid var(--Tx);outline-offset:3px}
+:root[data-theme="light"] .Offer:focus-within{outline-color:#0A4AB5}
+.Offer .Link:focus-visible{outline:0}
+
+/* Une seule carte saillante : la prochaine étape (Von Restorff) */
+.Offer.Next{border-color:var(--Tx);box-shadow:0 0 0 1px var(--Tx) inset}
+:root[data-theme="light"] .Offer.Next{border-color:#0A4AB5;box-shadow:0 0 0 1px #0A4AB5 inset}
+.Offer.Next .Status{color:var(--Tx)}
+:root[data-theme="light"] .Offer.Next .Status{color:#0A4AB5}
+.Offer.Next .Status svg circle{fill:currentColor;fill-opacity:.2}
+
+@media(max-width:860px){:root{--card-pad:20px}}
+@media(prefers-reduced-motion:reduce){.Offer,.Offer:hover{transform:none}.Offer .Meter i{transition:none}}
+.Offer p{flex:1 1 auto}
+.Offer .Link{margin-top:0}
+:root:not([data-theme="light"]) .Offer.Next{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.12))}
+:root[data-theme="light"] .Offer.Next{background:#F4F8FE}
+.g2>.card,.g2>.Card,.g3>.card,.g3>.Card,.g2>.card+.card,.g3>.card+.card{margin-top:0}
+.g2,.g3{align-items:start}
