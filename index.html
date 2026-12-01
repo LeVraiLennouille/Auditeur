@@ -12,21 +12,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lennouille">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Lennouille Auditeur">
+<meta property="og:title" content="Audit UX – Tableau de bord">
 <meta property="og:description" content="Un tableau de bord pour piloter ton audit, du persona à la restitution.">
 <meta property="og:url" content="https://audits.lennouille.fr/">
 <meta property="og:image" content="https://audits.lennouille.fr/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Lennouille Auditeur">
+<meta property="og:image:alt" content="Audit UX – Tableau de bord">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="fonts/Syne.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/Montserrat.ttf" as="font" type="font/ttf" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Lennouille Auditeur","url":"https://audits.lennouille.fr/","description":"Un tableau de bord pour piloter ton audit, du persona à la restitution.","inLanguage":"fr","applicationCategory":"DesignApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Lenny Gadroy","url":"https://lennouille.fr/"},"publisher":{"@type":"Organization","name":"Lennouille","url":"https://lennouille.fr/"},"image":"https://audits.lennouille.fr/assets/og.png","alternateName":"Auditeur"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LennAudits","url":"https://audits.lennouille.fr/","description":"Un tableau de bord pour piloter ton audit, du persona à la restitution.","inLanguage":"fr","applicationCategory":"DesignApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Lenny Gadroy","url":"https://lennouille.fr/"},"publisher":{"@type":"Organization","name":"Lennouille","url":"https://lennouille.fr/"},"image":"https://audits.lennouille.fr/assets/og.png","alternateName":"Auditeur"}</script>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="epure.css">
 <link rel="stylesheet" href="auditeur.css">
 <script src="theme.js"></script>
 <script src="navsheet.js" defer></script>
@@ -49,10 +48,10 @@
 <p class="rail-group">Outils annexes</p>
 <ul class="rail-nav"><li><button class="rail-btn" data-s="prio"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="lb">Priorisation</span></button></li><li><button class="rail-btn" data-s="dv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="lb">Devis</span></button></li><li><button class="rail-btn" data-s="ev"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg></span><span class="lb">Évolution</span></button></li><li><button class="rail-btn" data-s="rp"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg></span><span class="lb">Rapport client</span></button></li><li><button class="rail-btn" data-s="map"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2"/></svg></span><span class="lb">Sitemap</span></button></li><li><button class="rail-btn" data-s="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><span class="lb">Questionnaire</span></button></li></ul>
 <div class="rail-end"><span id="st"></span><button class="BtnSolid sm" data-p>Exporter en PDF</button><button class="Ghost" data-m="jsonx">Sauvegarder (.json)</button><button class="Ghost" id="rst">Réinitialiser</button></div>
-
+<a class="rail-credit" href="https://lennouille.fr/" target="_blank" rel="noopener">Lennouille — UI/UX Design</a>
 </nav>
-<main class="workspace"><div class="BkBar Hidden" id="bkbar" role="status"><p id="bktxt"></p><div class="BkAct"><button class="BtnSolid sm" data-m="jsonx">Sauvegarder maintenant</button><button class="Ghost" data-m="bklater">Plus tard</button></div></div><div id="main"><div class="Body"><div class="PageHead"><h1 class="MainTitle">Audit UX</h1></div></div></div>
-</main>
+<main class="workspace"><div class="BkBar Hidden" id="bkbar" role="status"><p id="bktxt"></p><div class="BkAct"><button class="BtnSolid sm" data-m="jsonx">Sauvegarder maintenant</button><button class="Ghost" data-m="bklater">Plus tard</button></div></div><div id="main"><div class="Body"><div class="PageHead"><span class="Eyebrow">Tableau de bord</span><h1 class="MainTitle">Structure ton audit <em>UX</em></h1><p class="MainDesc">Un tableau de bord pour piloter ton audit, du persona à la restitution.</p></div></div></div>
+<footer class="SiteFoot"><a href="https://lennouille.fr/" target="_blank" rel="noopener">lennouille.fr</a><nav aria-label="Autres outils Lennouille"><a href="https://simu.lennouille.fr/" target="_blank" rel="noopener">Simulateur</a><a href="https://outils.lennouille.fr/" target="_blank" rel="noopener">Atelier</a></nav></footer></main>
 </div>
 <dialog id="ex" class="Modal" aria-labelledby="ext"><div class="ExHd"><div><span class="Eyebrow">Export</span><h2 id="ext">Exporter l’audit</h2></div><button class="Ghost" data-x="cancel" aria-label="Fermer">×</button></div>
 <p class="MainDesc">Coche les éléments à inclure dans l’export.</p>
