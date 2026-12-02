@@ -260,3 +260,79 @@ tbody tr:nth-child(even) td{background:rgba(255,255,255,.04)}
 :root[data-theme="light"] .Offer.Next{background:#F4F8FE}
 .g2>.card,.g2>.Card,.g3>.card,.g3>.Card,.g2>.card+.card,.g3>.card+.card{margin-top:0}
 .g2,.g3{align-items:start}
+
+/* =====================================================================
+   AFFINAGE — même identité, finitions de composants et de rythme
+   ===================================================================== */
+:root{--u:max(calc(100vw / 1200),calc(100vh / 630))}
+
+/* Fond : le logomark de Main, en filigrane au centre des anneaux */
+:root:not([data-theme="light"]) body::after{content:"";position:fixed;z-index:0;pointer-events:none;
+  width:calc(var(--u) * 330);height:calc(var(--u) * 320);right:calc(var(--u) * 90);top:calc(50% - var(--u) * 160);
+  background:url("assets/mark-white.svg") center/contain no-repeat;opacity:.07}
+
+/* Titres : sobres, équilibrés, jamais coupés */
+.PageHead{max-width:none;margin-bottom:32px;padding-bottom:24px}
+.MainTitle,.PageHead h1{font-size:clamp(2rem,3.9vw,3.2rem);line-height:1.08;text-wrap:balance;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;max-width:20ch}
+.PageHead .MainTitle{margin:12px 0 12px}
+.SectionTitle h2{font-size:clamp(1.6rem,3vw,2.4rem);text-wrap:balance;hyphens:none;max-width:22ch}
+.MainDesc{font-size:.95rem;max-width:64ch}
+
+/* Navigation : étiquettes de groupe sur une ligne */
+.rail-group{font-size:.64rem;letter-spacing:.07em;white-space:nowrap}
+.rail-btn{padding-top:5px;padding-bottom:5px}
+
+/* Cartes imbriquées : un cran plus discrètes (hiérarchie tonale) */
+:root:not([data-theme="light"]) :is(.card,.Card) :is(.card,.q,.pf,.nt,.Card){background:rgba(255,255,255,.07);box-shadow:none;border-color:rgba(255,255,255,.16)}
+:root[data-theme="light"] :is(.card,.Card) :is(.card,.q,.pf,.nt,.Card){background:#F4F8FE;border-color:#CFE3FB}
+:is(.card,.Card) :is(.card,.q,.pf,.Card){border-radius:10px;padding:16px}
+
+/* Champs : hauteur de contrôle 40 px, libellés au-dessus */
+.Input,.num,.text-input,select,input:where(:not([type]),[type=text],[type=email],[type=number],[type=search],[type=url],[type=tel],[type=password],[type=date]){min-height:40px;padding:9px 12px}
+textarea{padding:10px 12px;line-height:1.55}
+select{padding-right:34px}
+.IaCard,.SaCard{font-size:.9rem}
+
+/* Case à cocher et curseur : composants de marque */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;border:1.5px solid var(--DarkBorders);border-radius:5px;background:var(--Field);display:inline-grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+input[type=checkbox]::after{content:"";width:9px;height:5px;border-left:2px solid var(--BtnTx);border-bottom:2px solid var(--BtnTx);transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .15s}
+input[type=checkbox]:checked{background:var(--BtnBg);border-color:var(--BtnBg)}
+input[type=checkbox]:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+:root[data-theme="light"] input[type=checkbox]:checked::after{border-color:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:22px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:var(--DarkBorders)}
+input[type=range]::-moz-range-track{height:2px;border-radius:2px;background:var(--DarkBorders)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,16,80,.45)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,16,80,.45)}
+:root[data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#0A4AB5;box-shadow:0 2px 8px rgba(10,74,181,.4)}
+:root[data-theme="light"] input[type=range]::-moz-range-thumb{background:#0A4AB5}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+
+/* Petits boutons d'action : cibles nettes, rayon plein */
+.Body .row>button,.Body .RowAct button,.Body button.sm:not(.BtnSolid){min-height:32px;padding:6px 14px;border:1px solid var(--Borders);border-radius:999px;background:none;color:var(--Tx);font-weight:600;font-size:.75rem;transition:background .15s,border-color .15s}
+.Body .row>button:hover,.Body .RowAct button:hover,.Body button.sm:not(.BtnSolid):hover{background:rgba(255,255,255,.12);border-color:var(--DarkBorders)}
+:root[data-theme="light"] .Body .row>button:hover,:root[data-theme="light"] .Body button.sm:not(.BtnSolid):hover{background:#CFE3FB}
+
+/* Scores et pastilles de synthèse */
+.Sum>*,.SumGrid>*,.Kpi{border-radius:10px}
+
+/* Entrée de page : apparition progressive, 3 blocs max */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.Body>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.Body>*:nth-child(2){animation-delay:.05s}.Body>*:nth-child(3){animation-delay:.1s}.Body>*:nth-child(n+4){animation-delay:.14s}
+@media(prefers-reduced-motion:reduce){.Body>*{animation:none}}
+@media(max-width:860px){:root:not([data-theme="light"]) body::after{opacity:.05}}
+
+/* En-têtes de cartes avec actions (étapes, acteurs, personas…) */
+.card>.hd,.Card>.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 var(--card-gap);padding-bottom:12px;border-bottom:1px solid var(--Borders)}
+.hd>b{font-family:var(--Display);font-weight:800;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--Link);white-space:nowrap}
+.hd>span{display:inline-flex;align-items:center;gap:6px}
+.hd button,button[data-xa]{min-height:30px;min-width:30px;padding:4px 10px;border:1px solid var(--Borders);border-radius:999px;background:none;color:var(--Tx);font-family:var(--font);font-weight:600;font-size:.74rem;line-height:1;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+.hd button:hover:not(:disabled),button[data-xa]:hover:not(:disabled){background:rgba(255,255,255,.14);border-color:var(--DarkBorders)}
+:root[data-theme="light"] .hd button:hover:not(:disabled){background:#CFE3FB}
+.hd button:disabled,button[data-xa]:disabled{opacity:.35;cursor:not-allowed}
+.hd button[data-xa*=":del"]{color:#FFD2CC}
+:root[data-theme="light"] .hd button[data-xa*=":del"]{color:#C8402F}
+.card+.UjStep,.UjStep,.UjStep+.UjStep{margin-top:0}
+.card>.hd,.Card>.hd{flex-wrap:wrap;row-gap:10px}
+.hd>span{margin-left:auto}
