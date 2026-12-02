@@ -336,3 +336,14 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(
 .card+.UjStep,.UjStep,.UjStep+.UjStep{margin-top:0}
 .card>.hd,.Card>.hd{flex-wrap:wrap;row-gap:10px}
 .hd>span{margin-left:auto}
+
+/* Le contenu occupe tout l'espace disponible */
+.Body{max-width:none;width:100%;margin:0;padding:56px clamp(24px,4vw,64px) 120px}
+.PageHead,.Body>*{max-width:none}
+.MainTitle,.PageHead h1{max-width:none}
+.MainDesc{max-width:80ch}
+/* Les cartes ne s'empilent avec une marge que lorsqu'elles sont directement dans le corps de page */
+.card+.card,.card+.Card,.Card+.card,.Card+.Card{margin-top:0}
+.Body>.card+.card,.Body>.card+.Card,.Body>.Card+.card,.Body>.Card+.Card{margin-top:24px}
+@media(max-width:860px){.Body{padding:32px 20px 80px}}
+.Body,.Body:has(.OfferGrid),.Body:has(.StatsGrid){max-width:none;padding-left:0;padding-right:0}
