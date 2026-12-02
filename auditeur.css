@@ -347,3 +347,89 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(
 .Body>.card+.card,.Body>.card+.Card,.Body>.Card+.card,.Body>.Card+.Card{margin-top:24px}
 @media(max-width:860px){.Body{padding:32px 20px 80px}}
 .Body,.Body:has(.OfferGrid),.Body:has(.StatsGrid){max-width:none;padding-left:0;padding-right:0}
+
+/* =====================================================================
+   CONTRASTES (WCAG AA) + CARDS UNIFORMES
+   · surfaces plus profondes sur le bleu : le halo clair de Main ne passe
+     plus sous le texte
+   · texte secondaire éclairci (bleu) / assombri (papier)
+   · toutes les cartes : même rayon, même padding, hauteurs égales par rangée
+   ===================================================================== */
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+  --Mu:#F4F8FE;--MinMuted:#DCEAFD;--Link:#E3EEFD;
+  --Card:rgba(0,22,100,.42);--Field:rgba(0,14,80,.38);
+  --Borders:rgba(255,255,255,.26);--DarkBorders:rgba(255,255,255,.44);
+  --Opt:#0A3590}
+:root[data-theme="light"]{
+  --MinMuted:#4F5E8C;--Mu:#33427A;--Borders:#BFD8F7;--DarkBorders:#8FBAEE}
+
+/* Fond bleu : halo adouci, fin de dégradé = « Bleu » de la charte (#1E60C7) */
+:root:not([data-theme="light"]) body{
+  background:
+    radial-gradient(58% 94% at 66.7% -6.3%,rgba(63,139,224,.7) 0,rgba(63,139,224,0) 70%),
+    linear-gradient(117deg,#002599 0%,#0A4AB5 55%,#1E60C7 100%);
+  background-attachment:fixed}
+
+/* Cartes : verre profond sur le bleu */
+:root:not([data-theme="light"]) :is(.card,.Card,.q,.pf,.TplCard,.nt,.RadarCard,.Stat){
+  background:linear-gradient(180deg,rgba(0,24,110,.5),rgba(0,24,110,.38));
+  border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+:root:not([data-theme="light"]) :is(.card,.Card) :is(.card,.q,.pf,.nt,.Card){
+  background:rgba(0,14,80,.32);border-color:rgba(255,255,255,.22);box-shadow:none}
+:root:not([data-theme="light"]) .Offer:hover{background:linear-gradient(180deg,rgba(0,24,110,.62),rgba(0,24,110,.5))}
+:root:not([data-theme="light"]) .Offer.Next{background:linear-gradient(180deg,rgba(0,24,110,.66),rgba(0,24,110,.52))}
+
+/* Champs, notes, secondaires */
+::placeholder{color:var(--MinMuted);opacity:1}
+:root[data-theme="light"] ::placeholder{color:#566590}
+.nt input,.nt textarea,.nt .t,.nt b{color:var(--Tx)}
+.nt input,.nt textarea{background:transparent}
+.nt button.x,.nt .x{color:var(--Tx);opacity:.8}
+.nt button.x:hover{opacity:1}
+.Body button:not([class]){color:var(--Tx)}
+.Body button:disabled{opacity:.45}
+.Body small,.Hint,.Badge,.NlEvT,.Status{color:var(--MinMuted)}
+.Offer .Status.Done{color:#A6F3C8}
+.card h3,.Card h3,.hd>b,.Eyebrow,.rail-group{color:var(--Link)}
+:root[data-theme="light"] :is(.card h3,.Card h3,.hd>b,.Eyebrow,.rail-group){color:#0A4AB5}
+:root[data-theme="light"] .ck:has(input:checked) small{color:var(--Mu)}
+.BkLine,.rail-credit,.cap,kbd{color:var(--MinMuted)}
+.TodoTag{color:#FFE0DB}
+:root[data-theme="light"] .TodoTag{color:#B23424}
+.hd button[data-xa*=":del"]{color:#FFE0DB}
+:root[data-theme="light"] .hd button[data-xa*=":del"]{color:#B23424}
+
+/* Stats : de vraies cartes, comme les autres */
+.StatsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:0;margin:40px 0;border:0}
+.StatsGrid .Stat{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:32px 24px;border-radius:var(--card-radius)}
+.Stat .Number{padding-bottom:.08em;line-height:1.1}
+.StatsGrid .Stat::before,.StatsGrid .Stat::after{display:none}
+:root[data-theme="light"] .StatsGrid .Stat{background:#fff;border:1px solid var(--Borders)}
+@media(max-width:860px){.StatsGrid{grid-template-columns:1fr}}
+
+/* Cartes : mêmes dimensions de famille, hauteurs égales par rangée */
+.card,.Card,.Stat,.Offer,.q,.pf,.TplCard,.nt,.RadarCard{border-radius:var(--card-radius)}
+:is(.card,.Card) :is(.card,.q,.pf,.Card){border-radius:10px}
+:has(>.card),:has(>.Card){align-items:stretch}
+.g2,.g3,.OfferGrid,.StatsGrid{align-items:stretch}
+.g2>.card,.g3>.card,.g2>.Card,.g3>.Card,.OfferGrid>.Offer,.StatsGrid>.Stat{height:100%;margin-top:0}
+:has(>.card)>.card,:has(>.Card)>.Card{margin-top:0}
+.Body>.card+.card,.Body>.Card+.Card,.Body>.card+.Card,.Body>.Card+.card{margin-top:24px}
+
+/* Corrections ciblées */
+.nt ::placeholder{color:var(--MinMuted);opacity:1}
+.EmCore{background:#1E60C7;color:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
+:root[data-theme="light"] .EmCore{background:#0A4AB5;box-shadow:0 0 0 6px #CFE3FB}
+/* Le bandeau hero garde son fond Main dans les deux thèmes (priorité sur les règles de cartes) */
+:root .Card.NextUp,:root:not([data-theme="light"]) .Card.NextUp,:root[data-theme="light"] .Card.NextUp{
+  border:1px solid rgba(255,255,255,.25);box-shadow:0 28px 60px -28px rgba(0,16,80,.8);
+  background:
+    url("assets/mark-white.svg") right 7% center/auto 74% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630' preserveAspectRatio='xMaxYMid slice'%3E%3Ccircle cx='940' cy='303' r='330' fill='none' stroke='white' stroke-opacity='.08' stroke-width='2'/%3E%3Ccircle cx='940' cy='303' r='250' fill='none' stroke='white' stroke-opacity='.24' stroke-width='2'/%3E%3C/svg%3E") center/cover no-repeat,
+    radial-gradient(58% 94% at 66.7% -6.3%,rgba(79,160,238,.9) 0,rgba(79,160,238,0) 70%),
+    linear-gradient(117deg,#002599 0%,#0A4AB5 55%,#1E60C7 100%)}
+@media(max-width:860px){:root .Card.NextUp,:root:not([data-theme="light"]) .Card.NextUp,:root[data-theme="light"] .Card.NextUp{background:radial-gradient(58% 94% at 66.7% -6.3%,rgba(79,160,238,.9) 0,rgba(79,160,238,0) 70%),linear-gradient(117deg,#002599 0%,#0A4AB5 55%,#1E60C7 100%)}}
+:root .NextUp .Eyebrow,:root[data-theme="light"] .NextUp .Eyebrow,:root:not([data-theme="light"]) .NextUp .Eyebrow{color:#fff}
+.Ghost.on,.btn-ghost.on{background:#fff;color:#0A4AB5;border-color:#fff}
+:root[data-theme="light"] .Ghost.on,:root[data-theme="light"] .btn-ghost.on{background:#0A4AB5;color:#fff;border-color:#0A4AB5}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
