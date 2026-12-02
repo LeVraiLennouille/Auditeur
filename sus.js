@@ -41,10 +41,10 @@ return o}
 function importMany(txt){const parts=String(txt||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out={ok:0,ko:0};if(!parts.length)throw new Error('Colle d’abord au moins un code de réponse.');
 const chunks=parts.length==1&&parts[0].startsWith('{')?[txt]:parts.length>1&&parts[0].startsWith('{')?[txt]:parts;
 chunks.forEach(c=>{try{const o=parse(c);S.sus.r.push({n:String(o.name||'').slice(0,80),a:o.a.map(String)});out.ok++}catch(e){out.ko++}});
-if(!out.ok)throw new Error('Aucune réponse valide : vérifie que les codes sont complets.');save();show(cur,1);return out}
+if(!out.ok)throw new Error('Aucune réponse exploitable : vérifie que les codes sont complets.');save();show(cur,1);return out}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-susa]');if(!b)return;const[op,i]=b.dataset.susa.split(':');
 if(op=='add'){S.sus.r.push({n:'',a:Array(10).fill('')});save();return show(cur,1)}
-if(op=='del'){S.sus.r.splice(+i,1);save();return show(cur,1)}
+if(op=='del'){const sn=JSON.stringify(S);S.sus.r.splice(+i,1);save();show(cur,1);return UX.toast('Répondant supprimé',{undo:()=>{S=JSON.parse(sn);save();show(cur,1)}})}
 if(op=='dl'){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([qHTML()],{type:'text/html;charset=utf-8'}));a.href=u;a.download='questionnaire-sus.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
 if(op=='imp'){const er=document.getElementById('susErr');try{importMany((document.getElementById('susImp')||{}).value)}catch(x){if(er)er.textContent=x.message}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.susi===undefined)return;const f=t.files&&t.files[0];t.value='';if(!f)return;f.text().then(x=>{try{importMany(x)}catch(err){const er=document.getElementById('susErr');if(er)er.textContent=err.message}})});

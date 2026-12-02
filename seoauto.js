@@ -194,7 +194,7 @@ return 0}
 const pth=u=>{try{const x=new URL(u);return x.pathname+(x.search||'')}catch(e){return u}};
 function judgeMulti(P2,br,info){
 const n=P2.length,F=[],B=[],nz2=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' '),sc3=r=>r>=.9?3:r>=.7?2:r>=.4?1:0,sfx=' (analyse de '+n+' page(s) du sitemap).';
-const ob=(t,x)=>B.push({t,x:'Observation : '+x+sfx}),lst=(a,m=3)=>a.slice(0,m).map(pth).join(', ')+(a.length>m?'…':'');
+const ob=(t,x)=>B.push({t:UX.pl(t),x:UX.pl('Observation : '+x+sfx)}),lst=(a,m=3)=>a.slice(0,m).map(pth).join(', ')+(a.length>m?'…':'');
 const gp=f=>P2.filter(f),dups=key=>{const g={};P2.forEach(p=>{const t=nz2(key(p.m));if(t)(g[t]=g[t]||[]).push(p.u)});return Object.entries(g).filter(e=>e[1].length>1)};
 const dT=dups(m=>m.title),dD=dups(m=>m.desc),noT=gp(p=>!p.m.title),noD=gp(p=>!p.m.desc),noH=gp(p=>!p.m.h1.length),mH=gp(p=>p.m.h1.length>1),thin=gp(p=>p.m.words<300),noi=gp(p=>/noindex/i.test(p.m.robots||'')),noC=gp(p=>!p.m.canon);
 const lenBad=gp(p=>(p.m.title&&(p.m.title.length>65||p.m.title.length<30))||(p.m.desc&&(p.m.desc.length>160||p.m.desc.length<70)));

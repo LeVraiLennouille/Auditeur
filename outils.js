@@ -183,7 +183,7 @@ async function smxRun(){
  let url=String(val||'').trim();
  if(!url){fail('Indique l’adresse du sitemap (ou celle du site).');show(cur,1);return}
  if(!/^https?:\/\//i.test(url))url='https://'+url;
- let u0;try{u0=new URL(url)}catch(e){fail('Adresse invalide.');show(cur,1);return}
+ let u0;try{u0=new URL(url)}catch(e){fail('Adresse non reconnue : saisis-la sous la forme exemple.fr.');show(cur,1);return}
  SMX.busy=1;SMX.err=0;SMX.msg='Lecture du sitemap…';show(cur,1);
  try{
   let sm=url;
@@ -262,11 +262,11 @@ gs.forEach((g,gi)=>{need(d.hd+rowH(g.it[0],d));tx(String(gi+1).padStart(2,'0'),M
 /* ---------- actions de l'interface ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-xa]');if(!b)return;const[m,op,i,d]=b.dataset.xa.split(':');
 if(m=='em'&&op=='fill'){const x=em(),g=k=>(S.a&&A(S.a[k])?S.a[k]:[]).map(z=>String(z.t||z.x||'').trim()).filter(Boolean).join('\n');if(!String(x.frus||'').trim())x.frus=g('fru');if(!String(x.bes||'').trim())x.bes=g('bes')}
-else if(m=='uj'){const a=uj().st;if(op=='add'){if(a.length<8)a.push(nsx())}else if(op=='del'){if(a.length>2)a.splice(+i,1)}else if(op=='mv'){const j=+i+ +d;if(j>=0&&j<a.length)[a[+i],a[j]]=[a[j],a[+i]]}}
+else if(m=='uj'){const a=uj().st;if(op=='add'){if(a.length<8)a.push(nsx())}else if(op=='del'){if(a.length>2){const sn=JSON.stringify(S);a.splice(+i,1);UX.toast('Étape supprimée',{undo:()=>{S=JSON.parse(sn);save();show(cur,1)}})}}else if(op=='mv'){const j=+i+ +d;if(j>=0&&j<a.length)[a[+i],a[j]]=[a[j],a[+i]]}}
 else if(m=='uf'){const a=uf().n,fix=f=>a.forEach(z=>{if(z.ret!==''&&z.ret!=null&&!isNaN(+z.ret))z.ret=f(+z.ret)});
  if(op=='add'){if(a.length<24)a.push({t:'',k:'step'})}
  else if(op=='ex')S.uf.n=UFX.map(z=>({...z}));
- else if(op=='del'){const k=+i;a.splice(k,1);fix(r=>r==k?'':String(r>k?r-1:r))}
+ else if(op=='del'){const k=+i,sn=JSON.stringify(S);a.splice(k,1);fix(r=>r==k?'':String(r>k?r-1:r));UX.toast('Étape supprimée',{undo:()=>{S=JSON.parse(sn);save();show(cur,1)}})}
  else if(op=='mv'){const k=+i,j=k+ +d;if(j>=0&&j<a.length){[a[k],a[j]]=[a[j],a[k]];fix(r=>String(r==k?j:r==j?k:r))}}}
 else return;
 save();show(cur,1)});

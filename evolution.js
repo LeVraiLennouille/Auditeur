@@ -47,8 +47,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-evsn]');if(!b)return;const[op,id]=b.dataset.evsn.split(':');
 if(op=='save'){const inp=document.getElementById('evsnName'),x=snapSave(inp?inp.value:'');if(!x){const er=document.getElementById('evsnErr');if(er)er.textContent='Stockage plein : supprime un instantané ou un audit pour libérer de la place.';return}return show(cur,1)}
 if(op=='use'){S.evr='snap:'+id;save();return show(cur,1)}
-if(op=='del'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Supprimer'}},3000);return}
-putSnaps(IX.cur,snaps(IX.cur).filter(x=>x.id!=id));if(S.evr=='snap:'+id)S.evr='';save();show(cur,1);setTimeout(()=>{try{gcImages()}catch(e){}},300)}});
+if(op=='del')return UX.confirm({title:'Supprimer cet instantané ?',body:'Tu ne pourras plus l’utiliser comme version de référence.',ok:'Supprimer l’instantané',keep:'Garder l’instantané'}).then(ok=>{if(!ok)return;
+putSnaps(IX.cur,snaps(IX.cur).filter(x=>x.id!=id));if(S.evr=='snap:'+id)S.evr='';save();show(cur,1);UX.toast('Instantané supprimé');setTimeout(()=>{try{gcImages()}catch(e){}},300)})});
 function pdf(c){const{sect,empty,table:tb,CW,tx,txc,txr,M,need,ln,poly,circ}=c;sect('ev','Évolution');const r=ref(),R2=rows();if(!r){empty('Aucune version de référence choisie.');return}
 need(30);tx('Avant : '+r.name+' · Maintenant : '+(S.site&&S.site.n||'audit ouvert'),M,c.y+10,9.5,{b:1});c.y+=24;
 if(c.C){const C=c.C,a=['seo','co','ux'].map(k=>sc(r.D,k)),b=['seo','co','ux'].map(k=>sc(S,k)),LB=['SEO','Contenu','UX'];need(200);

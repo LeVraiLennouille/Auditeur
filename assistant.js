@@ -88,7 +88,7 @@ $a('.AsForm').addEventListener('submit',async e=>{
       H.push({role:'user',parts:res});
       if(i==9)w.textContent='Je m’arrête après 10 actions : redis-moi si tu veux continuer.';
     }
-  }catch(err){w.textContent='Erreur : '+((err&&err.message)||'échec')+'.';w.classList.add('err');H=keep}
+  }catch(err){w.textContent='Je n’ai pas pu terminer : '+((err&&err.message)||'échec')+'. Réessaie.';w.classList.add('err');H=keep}
   if(dirty){save();show(cur,1);dirty=0}
   busy=0;$a('.AsSend').disabled=false;box.scrollTop=box.scrollHeight;inp.focus();
 });

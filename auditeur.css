@@ -433,3 +433,31 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(
 .Ghost.on,.btn-ghost.on{background:#fff;color:#0A4AB5;border-color:#fff}
 :root[data-theme="light"] .Ghost.on,:root[data-theme="light"] .btn-ghost.on{background:#0A4AB5;color:#fff;border-color:#0A4AB5}
 th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+
+/* =====================================================================
+   Ajustements design system / UX (ux.js)
+   Cibles : 40 px (md) au pointeur fin, 44 px au tactile ; 32 px pour les puces denses.
+   ===================================================================== */
+:root{--Target:40px;--TargetSm:32px;--TargetNav:36px}
+@media (pointer:coarse),(max-width:860px){:root{--Target:44px;--TargetSm:44px;--TargetNav:44px}}
+#main button,#main .BtnSolid,#main .Ghost,#main select,#main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:var(--Target)}
+#main .EvAct button,#main .tg button,#main button.sm,#main .BtnSolid.sm,#main .Ghost.sm{min-height:var(--TargetSm)}
+#main button.x,#main td>button{min-width:var(--Target)}
+.rail-btn{min-height:var(--TargetNav)}
+/* Contraste : état actif des onglets en thème sombre (blanc sur #4FA0EE = 2,8:1 → encre sur clair) */
+.BpTabs .Ghost.on{background:#fff;color:#0A4AB5;border-color:#fff}
+:root[data-theme="light"] .BpTabs .Ghost.on{background:#0A4AB5;color:#fff;border-color:#0A4AB5}
+/* Le bouton flottant « Assistant IA » ne masque plus le bas de page (pagination, fins de tableaux) */
+.workspace{padding-bottom:calc(clamp(28px,4vw,56px) + 72px)}
+/* Action destructrice : variante danger du bouton, jamais en premier plan par défaut */
+.BtnDanger{color:#fff!important;background:var(--Danger)!important;border-color:var(--Danger)!important}
+.Confirm{max-width:min(460px,calc(100vw - 32px))}
+.Confirm .ExFt{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:20px}
+/* Message de statut avec annulation */
+.UxToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1600;display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 32px));padding:10px 12px 10px 18px;border-radius:14px;background:var(--Charcoal);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:var(--ShadowPop,0 12px 32px rgba(0,0,0,.35));font-size:.9rem}
+.UxToast:empty{display:none}
+.UxToast .Ghost{color:#fff;border-color:rgba(255,255,255,.6);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.UxToast:not(:empty){animation:UxIn .2s ease-out}}
+@keyframes UxIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+#main .RowAct button,#main .row>button,#main td>button,#main span>button{min-width:var(--Target)}
+.rail-end button,.rail-end a,.rail-credit{min-height:var(--TargetSm);display:inline-flex;align-items:center;justify-content:center}
