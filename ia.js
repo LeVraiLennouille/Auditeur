@@ -1,7 +1,10 @@
 (()=>{
-const SK='lennaudits.gemini',DEFP={key:'',model:'gemini-2.5-flash',over:0};
-const P=()=>{try{return{...DEFP,...JSON.parse(localStorage.getItem(SK)||'{}')}}catch(e){return{...DEFP}}};
-const PW=o=>{try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}};
+const GEMINI_KEY='';
+const GEMINI_MODEL='gemini-2.5-flash';
+const SK='lennaudits.gemini',DEFP={over:0};
+const P=()=>{let s={};try{s=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}return{...DEFP,over:s.over?1:0,key:GEMINI_KEY,model:GEMINI_MODEL}};
+const PW=o=>{try{localStorage.setItem(SK,JSON.stringify({over:o.over?1:0}))}catch(e){}};
+PW(P());
 let ST={busy:0,log:[],err:''},OV=0;
 const A=Array.isArray,str=v=>String(v==null?'':v).trim(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const lines=v=>(A(v)?v:str(v).split('\n')).map(x=>str(x).replace(/^[-•*]\s*/,'')).filter(Boolean).join('\n');
@@ -87,7 +90,7 @@ async function run(){
   if(ST.busy)return;const p=P();OV=p.over?1:0;ST={busy:1,log:[],err:''};
   let url=str(S.site.u);if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
   if(!/^https?:\/\/\S+\.\S+/i.test(url)){ST.busy=0;ST.err='Renseigne d’abord l’URL du site audité.';return paint()}
-  if(!p.key){ST.busy=0;ST.err='Colle ta clé API Gemini (Google AI Studio) pour lancer l’automatisation.';return paint()}
+  if(!p.key){ST.busy=0;ST.err='L’automatisation IA n’est pas disponible pour le moment.';return paint()}
   S.site.u=url;if(!str(S.site.n))try{S.site.n=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
   let ctx=null;
   if(!await step('Lecture de la page',async()=>{ctx=await pageCtx(url);return Math.round(ctx.text.length/100)/10+' k car. de texte, '+ctx.heads.length+' titres'})){ST.busy=0;ST.err='Sans la page, l’IA devrait inventer : colle son code source dans Audit SEO > « Page non accessible ? », puis relance.';return paint()}
@@ -107,7 +110,7 @@ async function run(){
 }
 
 async function part(n){
-  const p=P();if(!p.key)throw new Error('clé API Gemini manquante');
+  const p=P();if(!p.key)throw new Error('IA non disponible pour le moment');
   let url=str(S.site.u);if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
   if(!url)throw new Error('URL du site non renseignée');
   const ctx=await pageCtx(url),cc=[];
@@ -119,14 +122,11 @@ async function part(n){
 
 const card=()=>{const p=P();return `<div class="card SaCard IaCard"><h3>Tout automatiser (IA Gemini)</h3><p class="Hint">Renseigne l’URL : l’analyse locale remplit le SEO, l’accessibilité, le RGPD et la charte, puis Gemini rédige persona, carte d’empathie, parcours, user flow, concurrents, SWOT, PESTEL, Porter, comparatifs, grilles et constats, Nielsen, marque, sitemap, questionnaire et introduction du rapport. La priorisation est ensuite remplie. Seuls les champs vides sont remplis. Le texte de la page et des concurrents est envoyé à Google : relis ce que l’IA a écrit avant de livrer l’audit.</p>
 <div class="SaRow">${L('Nom du site',I('site.n','Nom du site'))}${L('URL du site audité',I('site.u','https://'))}</div>
-<div class="SaRow"><label class="f"><span>Clé API Gemini</span><input type="password" data-ia="key" value="${esc(p.key)}" autocomplete="off" spellcheck="false" placeholder="AIza…"></label><label class="f"><span>Modèle</span><input data-ia="model" value="${esc(p.model)}" spellcheck="false" autocomplete="off"></label></div>
 <div class="SaSrc"><label class="ck"><input type="checkbox" data-ia="over"${p.over?' checked':''}><span>Remplacer aussi le contenu déjà saisi<small>Sinon, seuls les champs vides sont remplis</small></span></label></div>
-<div class="Acts"><button class="BtnSolid" data-ia="run"${ST.busy?' disabled':''}>Tout automatiser</button></div><div id="iaOut">${out()}</div>
-<p class="Hint">La clé reste dans ce navigateur : elle n’est jamais enregistrée dans l’audit ni dans le .json exporté. Tu peux la créer gratuitement dans Google AI Studio.</p></div>`};
+<div class="Acts"><button class="BtnSolid" data-ia="run"${ST.busy?' disabled':''}>Tout automatiser</button></div><div id="iaOut">${out()}</div></div>`};
 const d0=R.dash;R.dash=()=>{const h=d0(),i=h.indexOf('</div>')+6;return h.slice(0,i)+card()+h.slice(i)};
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-ia=run]');if(b)run()});
-document.addEventListener('input',e=>{const t=e.target,a=t.dataset&&t.dataset.ia;if(a=='key'||a=='model'){const p=P();p[a]=t.value.trim();if(a=='model'&&!p.model)p.model=DEFP.model;PW(p)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ia=='over'){const p=P();p.over=t.checked?1:0;PW(p)}});
 if(CID=='dash')show('dash',1);
-window.IA={run,part,state:()=>ST,key:()=>P().key,model:()=>P().model,applyUsers,applyMarket,applyAudit};
+window.IA={run,part,state:()=>ST,key:()=>GEMINI_KEY,model:()=>GEMINI_MODEL,applyUsers,applyMarket,applyAudit};
 })();

@@ -706,9 +706,8 @@ h3,.hd b,.StatLabel{font-family:var(--font);font-weight:700}
 .AsM.me{align-self:flex-end;background:var(--Primary,#2F6FEB);color:#fff}
 .AsM.bot{align-self:flex-start;background:color-mix(in srgb,CanvasText 8%,transparent)}
 .AsM.err{outline:2px solid #B91C1C}
-.AsKey,.AsForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid color-mix(in srgb,CanvasText 15%,transparent)}
-.AsKey{flex-wrap:wrap}.AsKey label{flex-basis:100%;font-weight:600}.AsKey[hidden]{display:none}
-.AsKey input,.AsForm textarea{flex:1;min-width:0;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,CanvasText 35%,transparent);border-radius:8px;padding:8px}
+.AsForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid color-mix(in srgb,CanvasText 15%,transparent)}
+.AsForm textarea{flex:1;min-width:0;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,CanvasText 35%,transparent);border-radius:8px;padding:8px}
 .AsForm textarea{resize:none}
 .AsSend,.AsSave{border:0;border-radius:8px;padding:8px 14px;background:var(--Primary,#2F6FEB);color:#fff;font:600 14px var(--font,system-ui);cursor:pointer}
 .AsSend:disabled{opacity:.5;cursor:wait}

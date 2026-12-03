@@ -18,8 +18,6 @@ const ok=p=>/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$/.test(p||'')&&!/(^|\.)(__proto__|
 const json=v=>{v=String(v);if(/^\s*[\[{]/.test(v))try{return JSON.parse(v)}catch(e){}return v};
 const tap=(a,v)=>{const b=document.createElement('button');b.dataset[a]=v;b.hidden=true;document.body.appendChild(b);b.click();b.remove()};
 let H=[],busy=0,dirty=0;
-const KEY='lennaudits.gemini';
-const cfg=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
 
 async function exec(n,a){
   a=a||{};
@@ -44,8 +42,8 @@ async function exec(n,a){
 }
 
 async function call(){
-  const c=cfg();
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model||'gemini-2.5-flash')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},
+  const c={key:IA.key(),model:IA.model()};
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},
     body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:H,tools:[{functionDeclarations:T}],generationConfig:{temperature:.3}})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'erreur '+r.status);
   const m=((j.candidates||[])[0]||{}).content;if(!m||!m.parts)throw new Error('réponse vide du modèle');return m;
@@ -57,19 +55,17 @@ root.innerHTML=`<button type="button" class="AsBtn" aria-expanded="false" aria-c
 <section class="AsPanel" id="asPanel" role="dialog" aria-label="Assistant IA" hidden>
 <header><strong>Assistant IA</strong><button type="button" class="AsX" aria-label="Fermer l’assistant">×</button></header>
 <div class="AsMsgs" aria-live="polite"></div>
-<div class="AsKey" hidden><label for="asKey">Clé API Gemini</label><input id="asKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><button type="button" class="AsSave">Enregistrer</button></div>
 <form class="AsForm"><label for="asIn" class="sr">Ta demande</label><textarea id="asIn" rows="2" placeholder="Ex. : remplis tout l’audit, réécris le SWOT, ouvre le rapport…"></textarea><button class="AsSend" type="submit">Envoyer</button></form></section>`;
 document.body.appendChild(root);
-const btn=$a('.AsBtn'),pan=$a('.AsPanel'),box=$a('.AsMsgs'),inp=$a('#asIn'),keyBox=$a('.AsKey');
+const btn=$a('.AsBtn'),pan=$a('.AsPanel'),box=$a('.AsMsgs'),inp=$a('#asIn');
 const say=(t,c)=>{const d=document.createElement('p');d.className='AsM '+c;d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d};
-const toggle=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){const c=cfg();keyBox.hidden=!!c.key;if(!box.children.length)say('Bonjour ! Dis-moi ce que tu veux faire : remplir ou régénérer une partie, modifier un champ, lancer une analyse, ouvrir une section ou répondre à une question sur l’audit.','bot');inp.focus()}else btn.focus()};
+const toggle=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){if(!box.children.length)say('Bonjour ! Dis-moi ce que tu veux faire : remplir ou régénérer une partie, modifier un champ, lancer une analyse, ouvrir une section ou répondre à une question sur l’audit.','bot');inp.focus()}else btn.focus()};
 btn.onclick=()=>toggle(pan.hidden);$a('.AsX').onclick=()=>toggle(0);
 pan.addEventListener('keydown',e=>{if(e.key=='Escape')toggle(0)});
-$a('.AsSave').onclick=()=>{const v=$a('#asKey').value.trim();if(!v)return;const c=cfg();c.key=v;c.model=c.model||'gemini-2.5-flash';try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}keyBox.hidden=true;say('Clé enregistrée dans ce navigateur.','bot')};
 inp.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$a('.AsForm').requestSubmit()}});
 $a('.AsForm').addEventListener('submit',async e=>{
   e.preventDefault();const q=inp.value.trim();if(!q||busy)return;
-  if(!cfg().key){keyBox.hidden=false;say('Renseigne d’abord ta clé API Gemini.','bot');return}
+  if(!IA.key()){say('L’assistant IA n’est pas disponible pour le moment.','bot');return}
   inp.value='';busy=1;$a('.AsSend').disabled=true;say(q,'me');const keep=H.slice();H.push({role:'user',parts:[{text:q}]});
   const us=H.map((m,i)=>m.role=='user'&&m.parts[0]&&m.parts[0].text?i:-1).filter(i=>i>=0);if(us.length>6)H=H.slice(us[us.length-6]);
   const w=say('…','bot');
