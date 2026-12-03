@@ -1,16 +1,6 @@
-/* =====================================================================
-   ux.js — couche d'interaction partagée (chargée dans le <head>)
-   Règles appliquées : UX writing (§6.5–6.6, §7), design system (§12),
-   lois de l'UX (Tesler, Postel, Fitts, Peak–End).
-   1. UX.pl       : accorde « 3 constat(s) » → « 3 constats » (0 et 1 = singulier)
-   2. UX.toast    : message de statut, avec « Annuler » pour les actions réversibles
-   3. UX.confirm  : confirmation pour les actions irréversibles
-   4. Noms accessibles : champs sans libellé et boutons homonymes
-   ===================================================================== */
 (function(){
 'use strict';
 
-/* ---------- 1. Pluriels ---------- */
 const pl=(s,n0)=>{
   let n=n0==null?null:n0;
   return String(s).replace(/(\d+(?:[.,]\d+)?)|\(s\)/g,(m,num)=>{
@@ -34,7 +24,6 @@ const fixText=root=>{
   }
 };
 
-/* ---------- 2. Toast ---------- */
 let host=null,timer=0;
 const getHost=()=>{
   if(host)return host;
@@ -60,7 +49,6 @@ const toast=(msg,o)=>{
   });
 };
 
-/* ---------- 3. Confirmation ---------- */
 const confirmDlg=o=>new Promise(res=>{
   let d=document.getElementById('cf');
   if(!d){d=document.createElement('dialog');d.id='cf';d.className='Modal Confirm';d.setAttribute('aria-labelledby','cft');d.setAttribute('aria-describedby','cfb');document.body.appendChild(d)}
@@ -79,10 +67,9 @@ const confirmDlg=o=>new Promise(res=>{
   d.onclick=e=>{const k=e.target.closest&&e.target.closest('[data-cf]');if(k)return end(k.dataset.cf=='ok');if(e.target===d)end(false)};
   d.onclose=()=>end(false);
   d.showModal();
-  keep.focus(); /* aucun focus par défaut sur l'action destructrice */
+  keep.focus();
 });
 
-/* ---------- 4. Noms accessibles ---------- */
 const clean=t=>String(t||'').replace(/\s+/g,' ').replace(/^Ex\.?\s*:?\s*/i,'').replace(/[….]+$/,'').trim();
 const KEYN={t:'Intitulé',n:'Remarque',x:'Détail',s:'Note',w:'Poids',c:'Critère',u:'Adresse',d:'Date',o:'Responsable'};
 const ROWS='.RaRow,.row,.nt,tr,.PrItem,.pf,.q,.AudRow,li';
@@ -109,8 +96,6 @@ const nameFields=()=>{
     x.e.setAttribute('aria-label',n);x.e.dataset.uxn=n;
   });
 };
-/* Rend uniques les noms accessibles de boutons homonymes :
-   « Commencer » ×23 → « Commencer : Persona », « Supprimer la note » → « Supprimer la note 3 ». */
 const restore=b=>{
   if(!b.dataset.uxa)return;
   if(b.dataset.uxo)b.setAttribute('aria-label',b.dataset.uxo);else b.removeAttribute('aria-label');
@@ -141,7 +126,6 @@ const nameButtons=()=>{
   });
 };
 
-/* ---------- Observation du DOM ---------- */
 let queued=false,targets=new Set();
 const run=()=>{
   queued=false;

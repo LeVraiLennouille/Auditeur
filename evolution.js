@@ -1,6 +1,3 @@
-/* ---- Évolution : compare l'audit ouvert (« maintenant ») à un instantané de cet audit ou à un autre audit (« avant ») ----
-   Instantanés : copies figées de l'audit, gardées dans localStorage « lennaudits.snap.<id audit> » (12 maximum),
-   et inclus dans l'export .json de l'audit. */
 (()=>{
 const f0=x=>x==null?'—':typeof x=='number'?x.toLocaleString('fr-FR'):String(x);
 const sc=(D,k)=>{const r=((D.au||{})[k]||[]).filter(x=>!x.h&&x.s!==''),sw=r.reduce((s,x)=>s+wt(x),0);return sw?Math.round(r.reduce((s,x)=>s+ +x.s*wt(x),0)/sw/3*100):null};
@@ -10,11 +7,9 @@ const sev=D=>{const nl=D.nl||{},v=[];for(let i=0;i<10;i++){const x=num(Array.isA
 const cst=D=>['seo','co','ux'].reduce((s,k)=>s+((D.nt||{})[k]||[]).filter(z=>(z.x||'').trim()&&!z.rs).length,0);
 const rsv=D=>['seo','co','ux'].reduce((s,k)=>s+((D.nt||{})[k]||[]).filter(z=>z.rs).length,0);
 const act=D=>{const p=(D.pr||[]).filter(z=>(z.t||'').trim());return p.length?Math.round(p.filter(z=>z.st=='done').length/p.length*100):null};
-/* dir : 1 = plus haut c'est mieux, -1 = plus bas c'est mieux, 0 = neutre */
 const IND0=[['Score SEO',D=>sc(D,'seo'),1,' pts'],['Score Contenu',D=>sc(D,'co'),1,' pts'],['Score UX',D=>sc(D,'ux'),1,' pts'],['Cohérence de la personnalité de marque (voulue / perçue)',coh,1,' pts'],['Gravité moyenne des problèmes (Nielsen, sur 4)',sev,-1,''],['Constats ouverts (SEO, Contenu, UX)',cst,0,''],['Constats résolus',rsv,1,''],['Actions terminées (% de la priorisation)',act,1,' pts']];
 const IND=()=>[...IND0,...Object.values(window.PG||{}).flatMap(v=>v.ind||[])];
 
-/* ---- Instantanés ---- */
 const SK=id=>'lennaudits.snap.'+id;
 const snaps=id=>{try{const a=JSON.parse(localStorage.getItem(SK(id))||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&x.data&&typeof x.data=='object'):[]}catch(e){return[]}};
 const putSnaps=(id,a)=>{try{if(a.length)localStorage.setItem(SK(id),JSON.stringify(a.slice(-12)));else localStorage.removeItem(SK(id));return true}catch(e){return false}};

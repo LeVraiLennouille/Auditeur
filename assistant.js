@@ -1,5 +1,3 @@
-/* ---- Assistant IA : un chat qui exécute les actions de l'appli (Gemini, appels de fonctions) ----
-   Utilise la clé et le modèle saisis dans le tableau de bord (ia.js). Rien n'est envoyé ailleurs qu'à Google. */
 (()=>{
 const SECS={dash:'Tableau de bord',persona:'Persona',em:'Carte d’empathie',uj:'Parcours utilisateur',uf:'User flow',conc:'Concurrents',swot:'SWOT',pestel:'PESTEL',porter:'5 forces de Porter',cmp:'Tableau comparatif',seo:'Audit SEO',co:'Audit Contenu',ux:'Audit UX',bp:'Personnalité de marque',nl:'Nielsen',sus:'Score SUS',ra:'RGAA',rg:'RGPD',kw:'Mots-clés',ch:'Palette et typographies',prio:'Priorisation',dv:'Devis',ev:'Évolution',rp:'Rapport client',map:'Sitemap',q:'Questionnaire'};
 const SYS=`Tu es l’assistant intégré à un outil d’audit UX/SEO. Tu exécutes les demandes de l’utilisateur en appelant les fonctions fournies, puis tu confirmes en une ou deux phrases, en français, sans jargon.
@@ -53,7 +51,6 @@ async function call(){
   const m=((j.candidates||[])[0]||{}).content;if(!m||!m.parts)throw new Error('réponse vide du modèle');return m;
 }
 
-/* ---------- interface ---------- */
 const $a=s=>document.querySelector(s);
 const root=document.createElement('div');root.className='AsRoot';
 root.innerHTML=`<button type="button" class="AsBtn" aria-expanded="false" aria-controls="asPanel">Assistant IA</button>

@@ -1,10 +1,3 @@
-/* ---- Tout automatiser : analyse locale + IA Gemini ----
-   1. L'analyse locale (seoauto.js) lit la page : SEO, accessibilité, RGPD, charte, mots-clés.
-   2. Gemini rédige le qualitatif : persona, empathie, parcours, user flow, concurrents, SWOT, PESTEL, Porter,
-      comparatifs, grilles et constats SEO/contenu/UX, Nielsen, marque, sitemap, questionnaire, introduction du rapport.
-   3. La priorisation (impact et effort) est ensuite remplie par les règles de prioassist.js.
-   Par défaut seuls les champs vides sont remplis. Clé et modèle restent dans localStorage (jamais dans l'audit exporté).
-   Non automatisables : SUS (vraies réponses), devis (ton taux journalier), évolution (deux versions de l'audit). */
 (()=>{
 const SK='lennaudits.gemini',DEFP={key:'',model:'gemini-2.5-flash',over:0};
 const P=()=>{try{return{...DEFP,...JSON.parse(localStorage.getItem(SK)||'{}')}}catch(e){return{...DEFP}}};
@@ -18,12 +11,10 @@ const obj=k=>{if(!S[k]||typeof S[k]!='object'||A(S[k]))S[k]={};return S[k]};
 const tap=(a,v)=>{const b=document.createElement('button');b.dataset[a]=v;b.hidden=true;document.body.appendChild(b);b.click();b.remove()};
 const clean=t=>String(t||'').replace(/\s+/g,' ').trim();
 
-/* ---------- journal ---------- */
 const out=()=>(ST.err?`<p class="AudErr" role="alert">${esc(ST.err)}</p>`:'')+(ST.log.length?`<ul class="SaLog" role="status">${ST.log.map(l=>`<li class="${l.st}"><b aria-hidden="true">${l.st=='run'?'…':l.st=='ok'?'✓':'✕'}</b><span>${esc(l.n)}${l.m?' — '+esc(l.m):''}</span></li>`).join('')}</ul>`:'');
 const paint=()=>{const o=document.getElementById('iaOut');if(o)o.innerHTML=out()};
 async function step(n,fn){const l={n,st:'run',m:''};ST.log.push(l);paint();try{l.m=(await fn())||'';l.st='ok';paint();return true}catch(e){l.st='ko';l.m=(e&&e.message)||'échec';paint();return false}}
 
-/* ---------- lecture de la page ---------- */
 async function pageCtx(url,short){
   const html=await SEOA.getHTML(url,SEOA.proxy()),d=new DOMParser().parseFromString(html,'text/html'),m=d.querySelector('meta[name=description]');
   const heads=[...d.querySelectorAll('h1,h2,h3')].slice(0,short?12:40).map(h=>h.tagName+' : '+clean(h.textContent)).filter(x=>x.length>6);
@@ -32,7 +23,6 @@ async function pageCtx(url,short){
   return{url,title:clean(d.title),desc:m?clean(m.getAttribute('content')):'',heads,nav:[...new Set(nav)],text:b?clean(b.textContent).slice(0,short?1500:7000):''};
 }
 
-/* ---------- appel Gemini ---------- */
 const SYS='Tu es un consultant senior en audit UX, SEO et contenu. Tu réponds en français, uniquement par un objet JSON valide respectant la forme demandée. Règles : (1) tes constats factuels sur le site reposent uniquement sur les données fournies ; (2) ce qui ne peut pas s’observer dans ces données (rendu visuel, comportements réels), tu le formules comme une hypothèse prudente ou tu l’omets ; (3) n’invente ni chiffre, ni citation, ni URL ; (4) reste concret, concis, sans jargon inutile.';
 async function gem(prompt){
   const p=P(),c=new AbortController(),t=setTimeout(()=>c.abort(),150000);
@@ -47,7 +37,6 @@ async function gem(prompt){
 }
 const ctxTxt=(x)=>`URL : ${x.url}\nTitle : ${x.title}\nMeta : ${x.desc}\nTitres :\n${x.heads.join('\n')}${x.nav&&x.nav.length?'\nLiens de navigation :\n'+x.nav.join('\n'):''}\nTexte :\n${x.text}`;
 
-/* ---------- application des réponses (champs vides seulement, sauf option « remplacer ») ---------- */
 function applyUsers(r){
   const p=obj('p'),q=r.persona||{};
   ['nom','age','job','bio','pers'].forEach(k=>put(p,k,q[k]));
@@ -88,14 +77,12 @@ function applyAudit(r,url){
   put(obj('rp'),'intro',r.introduction);
 }
 
-/* ---------- prompts ---------- */
 const crit=k=>(S.au[k]||[]).map((x,i)=>x.h||!(OV||x.s==='')?null:i+' : '+x.t).filter(Boolean).join('\n');
 const base=(site,ctx,cc)=>`SITE AUDITÉ : ${site}\nTYPE D’AUDIT : ${(TPL[S.tpl]||{}).n||'Généraliste'}\n\nPAGE LUE :\n${ctxTxt(ctx)}${cc.length?'\n\nCONCURRENTS LUS :\n'+cc.map(c=>c.n+'\n'+ctxTxt(c)).join('\n---\n'):''}`;
 const pUsers=b=>`${b}\n\nRédige l’analyse utilisateur. JSON attendu :\n{"persona":{"nom":"","age":"","job":"","bio":"3 à 5 phrases","pers":"valeurs et façon de décider","curseurs":[7 entiers 0-100 dans l’ordre Introverti→Extraverti, Analytique→Créatif, Occupé→Libre, Désordonné→Organisé, Indépendant→Collaboratif, Passif→Actif, Sûr→Risqué],"profil":{"int":[{"t":"titre court","x":"description"}],"aime":[],"deteste":[],"soc":[],"obj":[],"inf":[],"ach":[],"bes":[],"mot":[],"fru":[]}},\n"empathie":{"pense":["…"],"ressent":["…"],"dit":["…"],"fait":["…"],"frus":["…"],"bes":["…"]},\n"parcours":[{"t":"étape","a":["actions"],"p":["pensées"],"e":1 à 5 (émotion),"f":["frictions"],"o":["opportunités"]}] (5 à 7 étapes),\n"flow":[{"t":"intitulé","k":"start|step|dec|end","alt":"page alternative si décision","ret":"index 0 d’une étape précédente ou vide"}] (7 à 12 étapes, un seul start, au moins un end)}\nPersona crédible pour la cible réelle du site ; 3 éléments par catégorie de profil ; 3 à 4 éléments par zone de la carte d’empathie.`;
 const pMarket=b=>`${b}\n\nRédige l’analyse de marché. Les cellules des concurrents ne reposent que sur les pages lues ; sans donnée fiable, laisse "".\nLignes du tableau « concurrents » (cx), dans cet ordre : ${JSON.stringify(S.cx.map(x=>x.c))}\nLignes du tableau « comparatif » (cmp), dans cet ordre : ${JSON.stringify(S.cmp.map(x=>x.c))}\nColonnes de valeurs, dans cet ordre : ${JSON.stringify(['Site audité',...S.conc.map((x,i)=>x.n||'Concurrent '+(i+1))])}\nJSON attendu :\n{"concurrents":[{"n":"","u":"https://…"}] (seulement si aucun concurrent n’est donné : 3 acteurs réels que tu connais avec certitude, sinon []),\n"cx":[{"c":"critère","v":["valeur par colonne"]}],"cmp":[{"c":"indicateur","v":["valeur par colonne"]}],\n"swot":{"s":["…"],"w":["…"],"o":["…"],"t":["…"]},\n"pestel":{"po":["…"],"ec":["…"],"so":["…"],"te":["…"],"en":["…"],"le":["…"],"op":["…"],"me":["…"]},\n"porter":{"ne":{"s":1 faible|2 modérée|3 forte,"x":"analyse"},"fo":{},"rv":{},"cl":{},"su":{}}}\n3 à 4 éléments par liste.`;
 const pAudit=(b,sa)=>`${b}\n\nMESURES LOCALES DE LA PAGE : ${JSON.stringify(sa||{}).slice(0,2500)}\n\nRédige l’audit. Critères à noter par grille (index : intitulé) — note de 0 (absent) à 3 (excellent) uniquement si les données permettent de juger, sinon omets-le :\nSEO :\n${crit('seo')||'(aucun)'}\nCONTENU :\n${crit('co')||'(aucun)'}\nUX :\n${crit('ux')||'(aucun)'}\nJSON attendu :\n{"grilles":{"seo":[{"i":0,"s":0-3,"n":"justification courte"}],"co":[],"ux":[]},\n"constats":{"seo":[{"t":"titre court","x":"Observation : …\\nRisque : …\\nRecommandation : …"}],"co":[],"ux":[]} (3 à 5 par grille),\n"nielsen":[10 objets {"s":0-4,"n":"observation"} dans l’ordre des 10 heuristiques, "s":null si indéterminable],\n"marque":[6 entiers 0-5 : 0-2 penche à gauche, 3-5 à droite, pour Chaleureux/Rationnel, Audacieux/Sûr, Créatif/Structuré, Décontracté/Sérieux, Moderne/Traditionnel, Populaire/Exclusif],\n"sitemap":[{"t":"page","d":niveau 0 à 3}] (arborescence déduite des liens de navigation, dans l’ordre de lecture),\n"questionnaire":[{"t":"question","y":"text|one|multi|scale|yn","o":["options"]}] (8 questions de recherche utilisateur),\n"mots_cles":[{"u":"/chemin","k":"mot-clé visé"}] (3 à 5 pages clés),\n"introduction":"paragraphe d’introduction du rapport client, 3 phrases"}`;
 
-/* ---------- orchestration ---------- */
 async function run(){
   if(ST.busy)return;const p=P();OV=p.over?1:0;ST={busy:1,log:[],err:''};
   let url=str(S.site.u);if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
@@ -119,7 +106,6 @@ async function run(){
   ST.busy=0;ST.err='';save();show(cur,1);
 }
 
-/* ---------- régénération d'une partie (utilisée par l'assistant) ---------- */
 async function part(n){
   const p=P();if(!p.key)throw new Error('clé API Gemini manquante');
   let url=str(S.site.u);if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
@@ -131,7 +117,6 @@ async function part(n){
   save();show(cur,1);
 }
 
-/* ---------- carte du tableau de bord ---------- */
 const card=()=>{const p=P();return `<div class="card SaCard IaCard"><h3>Tout automatiser (IA Gemini)</h3><p class="Hint">Renseigne l’URL : l’analyse locale remplit le SEO, l’accessibilité, le RGPD et la charte, puis Gemini rédige persona, carte d’empathie, parcours, user flow, concurrents, SWOT, PESTEL, Porter, comparatifs, grilles et constats, Nielsen, marque, sitemap, questionnaire et introduction du rapport. La priorisation est ensuite remplie. Seuls les champs vides sont remplis. Le texte de la page et des concurrents est envoyé à Google : relis ce que l’IA a écrit avant de livrer l’audit.</p>
 <div class="SaRow">${L('Nom du site',I('site.n','Nom du site'))}${L('URL du site audité',I('site.u','https://'))}</div>
 <div class="SaRow"><label class="f"><span>Clé API Gemini</span><input type="password" data-ia="key" value="${esc(p.key)}" autocomplete="off" spellcheck="false" placeholder="AIza…"></label><label class="f"><span>Modèle</span><input data-ia="model" value="${esc(p.model)}" spellcheck="false" autocomplete="off"></label></div>
