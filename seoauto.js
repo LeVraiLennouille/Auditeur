@@ -195,7 +195,7 @@ const pages=P2.map(p=>({u:p.u,t:p.m.title.length,d:(p.m.desc||'').length,h:p.m.h
 return{F,B,multi:{at:Date.now(),n,total:info.total,checked:br.checked,pages,errs:info.errs.length,broken:br.list.slice(0,10).map(b=>[b.t,b.st,b.src[0]]),issues:{dupT:dT.length,dupD:dD.length,noH1:noH.length,thin:thin.length,broken:br.list.length}}}}
 async function runSite(){
 if(ST.busy)return;const p=P(),url=norm(S.site.u),N=+p.np||10;fresh();
-if(!url){ST.err='Renseigne d’abord l’URL du site audité.';return paint()}
+if(!url){ST.err='Renseignez d’abord l’URL du site audité.';return paint()}
 ST.busy=1;const G=newG();let urls=[],total=0,pages=[],errs=[],br={checked:0,list:[]};
 const ok=await step('Sitemap',async()=>{const r=await sitemapUrls(url,p.proxy,N);if(!r.urls.length)throw new Error('aucune URL exploitable dans '+r.sm);total=r.total;urls=pick(r.urls,N);if(!urls.some(u=>sameU(u,url))&&new URL(url).pathname=='/'){urls.unshift(url);if(urls.length>N)urls.pop()}return r.total+' URL trouvée(s), '+urls.length+' retenue(s)'});
 if(ok)await step('Lecture des pages',async e=>{let done=0;const rs=await pool(urls,3,async u=>{let r;try{r={u,m:analyze(await getHTML(u,p.proxy),u)}}catch(x){r={u,err:msg(x)}}done++;e.m=done+' / '+urls.length;paint();return r});pages=rs.filter(r=>r.m);errs=rs.filter(r=>r.err);if(!pages.length)throw new Error('aucune page lisible : '+(errs[0]?errs[0].err:''));return pages.length+' page(s) lue(s)'+(errs.length?', '+errs.length+' en erreur':'')});
@@ -229,11 +229,11 @@ function judgeAll(m,G){const r=judge(m),u=judgeUX(m),c=judgeCO(m,reg()),pf=judge
 const paint=()=>{const el=document.getElementById('saOut');if(el)el.innerHTML=outHTML();document.querySelectorAll('[data-sa=run],[data-sa=paste],[data-sa=cmp],[data-sa=site]').forEach(b=>b.disabled=!!ST.busy)};
 async function step(name,fn){const e={n:name,st:'run',m:''};ST.log.push(e);paint();try{e.m=(await fn(e))||'';e.st='ok'}catch(x){e.st='ko';e.m=msg(x)}paint();return e.st=='ok'}
 function finish(G,over,ctx){ctx=ctx||{o:'p',u:S.sa.url||''};const t={filled:0,kept:0,add:0,dup:0,reopen:0};['seo','ux','co'].forEach(g=>{const r=apply(g,G[g].F,G[g].B,over,ctx);for(const k in t)t[k]+=r[k]});
-const res=detectResolved(G,ctx);S.sa.res=res;ST.sum=sumTxt(t)+(res.length?' '+res.length+' constat(s) détecté(s) auparavant ne le sont plus : tu peux les marquer comme résolus ci-dessous.':'');ST.busy=0;S.sa.at=Date.now();save();show(cur,1)}
+const res=detectResolved(G,ctx);S.sa.res=res;ST.sum=sumTxt(t)+(res.length?' '+res.length+' constat(s) détecté(s) auparavant ne le sont plus : vous pouvez les marquer comme résolus ci-dessous.':'');ST.busy=0;S.sa.at=Date.now();save();show(cur,1)}
 const fresh=()=>{ST={busy:0,log:[],sum:'',err:''};S.sa=S.sa&&typeof S.sa=='object'?S.sa:{}};
 async function run(){
 if(ST.busy)return;const p=P(),url=norm(S.site.u);fresh();
-if(!url){ST.err='Renseigne d’abord l’URL du site audité.';return paint()}
+if(!url){ST.err='Renseignez d’abord l’URL du site audité.';return paint()}
 ST.busy=1;const G=newG();let html='';
 const ok=await step('Lecture de la page',async()=>{html=await getHTML(url,p.proxy);return Math.round(html.length/1024)+' Ko'});
 if(ok)await step('Analyse SEO, accessibilité et contenu',async()=>{const m=analyze(html,url);judgeAll(m,G);S.sa.page=keep(m);if(window.RG)RG.fromPage(m);if(window.RA)RA.fromPage(m);return m.words+' mots, '+m.hn.length+' titre(s), '+m.imgs+' image(s)'});
@@ -242,13 +242,13 @@ await step('robots.txt et sitemap.xml',async()=>{const r=await files(url);G.seo.
 S.sa.url=url;finish(G,!!p.over,{o:'p',u:url})}
 function runPaste(src){
 if(ST.busy)return;const html=src!=null?src:(document.getElementById('saPaste')||{}).value||'';fresh();
-if(!isHTML(html)){ST.err='Colle le code source complet de la page (Ctrl+U dans le navigateur).';return paint()}
+if(!isHTML(html)){ST.err='Collez le code source complet de la page (Ctrl+U dans le navigateur).';return paint()}
 const url=norm(S.site.u),m=analyze(html,url),G=newG();judgeAll(m,G);S.sa.page=keep(m);S.sa.url=url;if(window.RG)RG.fromPage(m);if(window.RA)RA.fromPage(m);
 ST.log.push({n:'Analyse du code source fourni',st:'ok',m:m.words+' mots, '+m.hn.length+' titre(s), '+m.imgs+' image(s)'});finish(G,!!P().over)}
 async function compare(){
 if(ST.busy)return;const p=P();fresh();
 const cols=[{id:'me',n:S.site.n||'Site audité',u:norm(S.site.u)},...S.conc.map((x,i)=>({id:x.id,n:x.n||'Concurrent '+(i+1),u:norm(x.u)}))].filter(c=>c.u);
-if(cols.length<2){ST.err='Ajoute au moins un concurrent avec son URL (section Concurrents).';return paint()}
+if(cols.length<2){ST.err='Ajoutez au moins un concurrent avec son URL (section Concurrents).';return paint()}
 ST.busy=1;const R2={};
 for(const c of cols)await step(c.n,async()=>{const m=analyze(await getHTML(c.u,p.proxy),c.u);R2[c.id]=m;return m.words+' mots'});
 const L2=[['Longueur du title (car.)',m=>m.title.length],['Longueur de la meta description (car.)',m=>(m.desc||'').length],['Nombre de H1',m=>m.h1.length],['Nombre de mots',m=>m.words],['Images sans alt',m=>m.noAlt+' / '+m.imgs],['Liens internes / externes',m=>m.int+' / '+m.ext],['Données structurées',m=>m.ld.length?[...new Set(m.ld)].join(', '):'aucune'],['Mot-clé principal',m=>m.kw[0]?m.kw[0][0]+' ('+m.kw[0][1]+')':'—']];
@@ -273,11 +273,11 @@ h+=`<div class="SaStat">${c.map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b>
 return h}
 function card(){const p=P();
 const ck=(k,t,sm)=>`<label class="ck"><input type="checkbox" data-sa="opt:${k}"${p[k]?' checked':''}><span>${t}<small>${sm}</small></span></label>`;
-return `<div class="card SaCard"><h3>Analyse automatique</h3><p class="Hint">La page est lue puis analysée directement dans ton navigateur, sans clé ni compte. Les critères pas encore notés des grilles SEO, UX (accessibilité, mobile) et Contenu (lisibilité, ton) sont remplis et les points à corriger ajoutés aux constats. Tes notes déjà saisies ne sont pas écrasées.</p>
+return `<div class="card SaCard"><h3>Analyse automatique</h3><p class="Hint">La page est lue puis analysée directement dans votre navigateur, sans clé ni compte. Les critères pas encore notés des grilles SEO, UX (accessibilité, mobile) et Contenu (lisibilité, ton) sont remplis et les points à corriger ajoutés aux constats. Vos notes déjà saisies ne sont pas écrasées.</p>
 <div class="SaRow">${L('URL du site audité',I('site.u','https://'))}<button class="BtnSolid" data-sa="run"${ST.busy?' disabled':''}>Analyser et remplir</button><button class="Ghost" data-sa="cmp"${ST.busy?' disabled':''}>Comparer aux concurrents</button></div>
 <div class="SaRow SaSite"><label class="f"><span>Analyse de tout le site</span><select data-sa="np" aria-label="Nombre de pages">${[10,20,30].map(n=>`<option value="${n}"${+p.np==n?' selected':''}>${n} pages</option>`).join('')}</select></label><button class="Ghost" data-sa="site"${ST.busy?' disabled':''}>Analyser le site (sitemap)</button></div><p class="Hint">Lit le sitemap, analyse un échantillon de pages et repère les title et meta en double, les pages sans H1, peu fournies ou en noindex, et les liens internes cassés.</p>
 <div class="SaSrc">${ck('psi','Mesurer la vitesse','LCP et CLS par Lighthouse (Google), sans clé')}${ck('proxy','Relais public si la lecture directe est bloquée','allorigins.win reçoit l’URL de la page analysée')}${ck('over','Remplacer aussi les notes déjà saisies','La note et la remarque du critère sont écrasées')}</div>
-<details class="SaKeys"${p.open?' open':''}><summary>Page non accessible ? Colle son code source</summary><p class="Hint">Ouvre la page, Ctrl+U, tout sélectionner, copier. Utile pour une page en préproduction ou un site qui bloque la lecture.</p>
+<details class="SaKeys"${p.open?' open':''}><summary>Page non accessible ? Collez son code source</summary><p class="Hint">Ouvrez la page, Ctrl+U, tout sélectionner, copier. Utile pour une page en préproduction ou un site qui bloque la lecture.</p>
 <label class="f"><span>Code source HTML</span><textarea id="saPaste" rows="4" placeholder="&lt;!DOCTYPE html&gt;…"></textarea></label><div class="Acts"><button class="Ghost" data-sa="paste">Analyser ce code</button><label class="Ghost SaFile">Ou choisir un fichier .html<input type="file" accept=".html,.htm,text/html" data-sa="file" hidden></label></div></details>
 <div id="saOut">${outHTML()}</div>
 <p class="Hint">Non reproduits : les volumes de recherche et la base de positions d’Haloscan, et le suivi de classement de SEO Hero, qui reposent sur des données collectées sur Google côté serveur.</p></div>`}

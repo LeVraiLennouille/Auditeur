@@ -28,12 +28,12 @@ const dv=window.DV?DV.totals():null;if(dv&&dv.n&&dv.c.tjm){c.y+=6;const m='Chiff
 
 const col0='#0A4AB5';
 function page(){const r=S.rp||{},cf=cfg(),kf=keyFindings(),all=cands(),sel=new Set(Array.isArray(r.key)?r.key:[]),full=sel.size>=5;
-return sec('Rapport client','Personnalise l’identité du rapport, choisis les constats clés de la synthèse, puis exporte-le en PDF, en HTML ou en CSV.',
+return sec('Rapport client','Personnalisez l’identité du rapport, choisissez les constats clés de la synthèse, puis exporte-le en PDF, en HTML ou en CSV.',
 `<div class="card"><h3>Identité du rapport</h3><div class="g2">${L('Nom affiché',I('rp.brand','Lennouille'))}${L('Titre du rapport',I('rp.title','Audit UX'))}</div>
 <div class="RpRow">${L('Couleur d’accent',`<input type="color" data-k="rp.color" value="${esc(cf.color||col0)}" aria-label="Couleur d’accent">`)}<button class="Ghost" data-rpa="color0">Couleur d’origine</button></div>
 <div class="RpLogo"><span class="RpT">Logo</span>${cf.logo?`<img src="${esc(cf.logo)}" alt="Logo du rapport">`:'<small>Aucun logo : celui de Lennouille est utilisé.</small>'}<div class="Acts"><label class="Ghost SaFile">Choisir une image<input type="file" accept="image/*" data-rpl hidden></label>${cf.logo?'<button class="Ghost" data-rpa="logo0">Retirer</button>':''}</div><p class="AudErr" id="rpErr" role="alert"></p></div>
 ${L('Introduction de la synthèse',T('rp.intro','Contexte, périmètre de l’audit, ce que le client doit retenir…',4))}</div>
-<div class="card"><h3>Constats clés de la synthèse</h3><p class="Hint">${kf.auto?'Aucun choix pour l’instant : les 5 plus importants sont sélectionnés automatiquement (heuristiques de gravité 3 ou plus, puis constats des audits les moins bien notés).':'Tu as choisi '+kf.list.length+' constat(s) sur 5 au maximum.'}</p>${all.length?`<div class="RpKeys">${all.map(z=>`<label class="ck"><input type="checkbox" data-rpk="${esc(z.id)}"${sel.has(z.id)?' checked':''}${!sel.has(z.id)&&full?' disabled':''}><span>${esc(z.t)}<small>${esc(z.sec)}</small></span></label>`).join('')}</div>`:'<p class="Empty">Aucun constat rédigé pour l’instant.</p>'}</div>
+<div class="card"><h3>Constats clés de la synthèse</h3><p class="Hint">${kf.auto?'Aucun choix pour l’instant : les 5 plus importants sont sélectionnés automatiquement (heuristiques de gravité 3 ou plus, puis constats des audits les moins bien notés).':'Vous avez choisi '+kf.list.length+' constat(s) sur 5 au maximum.'}</p>${all.length?`<div class="RpKeys">${all.map(z=>`<label class="ck"><input type="checkbox" data-rpk="${esc(z.id)}"${sel.has(z.id)?' checked':''}${!sel.has(z.id)&&full?' disabled':''}><span>${esc(z.t)}<small>${esc(z.sec)}</small></span></label>`).join('')}</div>`:'<p class="Empty">Aucun constat rédigé pour l’instant.</p>'}</div>
 <div class="card"><h3>Exporter</h3><p class="Hint">La fenêtre d’export propose le PDF, le rapport HTML autonome et le CSV des constats et actions. La synthèse y figure en première section.</p><div class="Acts"><button class="BtnSolid" data-p>Ouvrir l’export</button></div></div>`)}
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset)return;
 if(t.dataset.rpk!==undefined){S.rp=S.rp||{};let a=Array.isArray(S.rp.key)?S.rp.key.slice():[];if(t.checked){if(a.length<5&&!a.includes(t.dataset.rpk))a.push(t.dataset.rpk)}else a=a.filter(x=>x!=t.dataset.rpk);S.rp.key=a;save();show(cur,1)}
@@ -114,7 +114,7 @@ function dl(file,type,text){const a=document.createElement('a'),u=URL.createObje
 document.addEventListener('click',async e=>{const b=e.target.closest('button[data-xr]');if(!b)return;const day=new Date().toISOString().slice(0,10);
 if(b.dataset.xr=='csv')return dl('audit-'+slug()+'-'+day+'.csv','text/csv;charset=utf-8',csv());
 const sel=ex(),keys=EXG.flatMap(([,l])=>l.map(x=>x[0])).filter(k=>sel.includes(k));
-if(!keys.length){const n=document.getElementById('exn');if(n)n.textContent='Coche au moins un élément';return}
+if(!keys.length){const n=document.getElementById('exn');if(n)n.textContent='Cochez au moins un élément';return}
 b.disabled=true;try{dl('rapport-audit-'+slug()+'-'+day+'.html','text/html;charset=utf-8',await build(keys))}finally{b.disabled=false}});
 window.RP={cfg,accent,pdfLogo,pdfSyn,page,build,csv,frozen,keyFindings,firstActions,cands};
 })();

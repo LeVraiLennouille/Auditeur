@@ -24,7 +24,7 @@ const stats=()=>{const v=H.map((_,i)=>sv(i)).filter(x=>x!=null);return{n:v.lengt
 const f1=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
 
 function page(){const st=stats();
-return sec('Heuristiques de Nielsen','Évalue l’interface avec les dix heuristiques de Jakob Nielsen. Chaque problème reçoit une gravité de 0 à 4 ; les problèmes de gravité 2 ou plus peuvent partir vers la priorisation.',
+return sec('Heuristiques de Nielsen','Évaluez l’interface avec les dix heuristiques de Jakob Nielsen. Chaque problème reçoit une gravité de 0 à 4 ; les problèmes de gravité 2 ou plus peuvent partir vers la priorisation.',
 `<div class="card NlSum"><h3>Synthèse</h3><div class="SaStat"><div><span>Évaluées</span><b>${st.n} / 10</b></div><div><span>Gravité moyenne</span><b>${st.n?f1(st.avg)+' / 4':'—'}</b></div>${SL.map((l,i)=>`<div><span>${i} · ${esc(l)}</span><b>${st.cnt[i]}</b></div>`).join('')}</div><div class="Acts"><button class="Ghost" data-nla="pr"${st.todo?'':' disabled'}>Envoyer vers la priorisation${st.todo?' ('+st.todo+')':''}</button></div></div>
 <div class="NlGrid">${H.map((h,i)=>`<div class="card NlQ"><h3><small>${String(i+1).padStart(2,'0')}</small>${esc(h[0])}</h3><p class="Hint">${esc(h[1])}</p>${L('Gravité',SEL('nl.items.'+i+'.s',sv(i),SV,'Gravité : '+h[0]))}${L('Observations',T('nl.items.'+i+'.n','Où et comment le problème apparaît, avec la page concernée…',3))}<div class="NlEv"><span class="NlEvT">Preuves</span>${EV('nl.items',i)}</div></div>`).join('')}</div>`)}
 

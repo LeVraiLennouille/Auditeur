@@ -89,7 +89,7 @@ const pAudit=(b,sa)=>`${b}\n\nMESURES LOCALES DE LA PAGE : ${JSON.stringify(sa||
 async function run(){
   if(ST.busy)return;const p=P();OV=p.over?1:0;ST={busy:1,log:[],err:''};
   let url=str(S.site.u);if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
-  if(!/^https?:\/\/\S+\.\S+/i.test(url)){ST.busy=0;ST.err='Renseigne d’abord l’URL du site audité.';return paint()}
+  if(!/^https?:\/\/\S+\.\S+/i.test(url)){ST.busy=0;ST.err='Renseignez d’abord l’URL du site audité.';return paint()}
   if(!p.key){ST.busy=0;ST.err='L’automatisation IA n’est pas disponible pour le moment.';return paint()}
   S.site.u=url;if(!str(S.site.n))try{S.site.n=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
   let ctx=null;
@@ -105,7 +105,7 @@ async function run(){
   await step('IA : audits SEO/contenu/UX, Nielsen, marque, sitemap, questionnaire',async()=>{applyAudit(await gem(pAudit(b,S.sa&&S.sa.page)),url);return'rédigés'});
   await step('Priorisation (impact et effort)',async()=>{tap('paa','imp');tap('paa','fill');return S.pr.length+' action(s)'});
   await step('Mots-clés cibles par page',async()=>{tap('kwa','run');await sleep(300);return'lancée'});
-  ST.log.push({n:'Non automatisables : SUS (réponses réelles), devis (ton taux journalier), évolution (deux versions)',st:'ok',m:''});
+  ST.log.push({n:'Non automatisables : SUS (réponses réelles), devis (votre taux journalier), évolution (deux versions)',st:'ok',m:''});
   ST.busy=0;ST.err='';save();show(cur,1);
 }
 
@@ -120,7 +120,7 @@ async function part(n){
   save();show(cur,1);
 }
 
-const card=()=>{const p=P();return `<div class="card SaCard IaCard"><h3>Tout automatiser (IA Gemini)</h3><p class="Hint">Renseigne l’URL : l’analyse locale remplit le SEO, l’accessibilité, le RGPD et la charte, puis Gemini rédige persona, carte d’empathie, parcours, user flow, concurrents, SWOT, PESTEL, Porter, comparatifs, grilles et constats, Nielsen, marque, sitemap, questionnaire et introduction du rapport. La priorisation est ensuite remplie. Seuls les champs vides sont remplis. Le texte de la page et des concurrents est envoyé à Google : relis ce que l’IA a écrit avant de livrer l’audit.</p>
+const card=()=>{const p=P();return `<div class="card SaCard IaCard"><h3>Tout automatiser (IA Gemini)</h3><p class="Hint">Renseignez l’URL : l’analyse locale remplit le SEO, l’accessibilité, le RGPD et la charte, puis Gemini rédige persona, carte d’empathie, parcours, user flow, concurrents, SWOT, PESTEL, Porter, comparatifs, grilles et constats, Nielsen, marque, sitemap, questionnaire et introduction du rapport. La priorisation est ensuite remplie. Seuls les champs vides sont remplis. Le texte de la page et des concurrents est envoyé à Google : relis ce que l’IA a écrit avant de livrer l’audit.</p>
 <div class="SaRow">${L('Nom du site',I('site.n','Nom du site'))}${L('URL du site audité',I('site.u','https://'))}</div>
 <div class="SaSrc"><label class="ck"><input type="checkbox" data-ia="over"${p.over?' checked':''}><span>Remplacer aussi le contenu déjà saisi<small>Sinon, seuls les champs vides sont remplis</small></span></label></div>
 <div class="Acts"><button class="BtnSolid" data-ia="run"${ST.busy?' disabled':''}>Tout automatiser</button></div><div id="iaOut">${out()}</div></div>`};

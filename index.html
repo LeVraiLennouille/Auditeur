@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Un tableau de bord pour piloter ton audit, du persona à la restitution.">
+<meta name="description" content="Un tableau de bord pour piloter votre audit, du persona à la restitution.">
 <meta name="theme-color" content="#0A4AB5">
 <title>Lennouille Auditeur</title>
 <link rel="canonical" href="https://audits.lennouille.fr/">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Lennouille">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Audit UX – Tableau de bord">
-<meta property="og:description" content="Un tableau de bord pour piloter ton audit, du persona à la restitution.">
+<meta property="og:description" content="Un tableau de bord pour piloter votre audit, du persona à la restitution.">
 <meta property="og:url" content="https://audits.lennouille.fr/">
 <meta property="og:image" content="https://audits.lennouille.fr/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,10 +23,9 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="fonts/Syne.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/Montserrat.ttf" as="font" type="font/ttf" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LennAudits","url":"https://audits.lennouille.fr/","description":"Un tableau de bord pour piloter ton audit, du persona à la restitution.","inLanguage":"fr","applicationCategory":"DesignApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Lenny Gadroy","url":"https://lennouille.fr/"},"publisher":{"@type":"Organization","name":"Lennouille","url":"https://lennouille.fr/"},"image":"https://audits.lennouille.fr/assets/og.png","alternateName":"Auditeur"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LennAudits","url":"https://audits.lennouille.fr/","description":"Un tableau de bord pour piloter votre audit, du persona à la restitution.","inLanguage":"fr","applicationCategory":"DesignApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Lenny Gadroy","url":"https://lennouille.fr/"},"publisher":{"@type":"Organization","name":"Lennouille","url":"https://lennouille.fr/"},"image":"https://audits.lennouille.fr/assets/og.png","alternateName":"Auditeur"}</script>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="auditeur.css">
 <script src="theme.js"></script>
 <script src="ux.js"></script>
 <script src="navsheet.js" defer></script>
@@ -51,18 +50,18 @@
 <div class="rail-end"><span id="st"></span><button class="BtnSolid sm" data-p>Exporter en PDF</button><button class="Ghost" data-m="jsonx">Sauvegarder (.json)</button><button class="Ghost" id="rst">Réinitialiser l’audit</button></div>
 <a class="rail-credit" href="https://lennouille.fr/" target="_blank" rel="noopener">Lennouille — UI/UX Design</a>
 </nav>
-<main class="workspace"><div class="BkBar Hidden" id="bkbar" role="status"><p id="bktxt"></p><div class="BkAct"><button class="BtnSolid sm" data-m="jsonx">Sauvegarder maintenant</button><button class="Ghost" data-m="bklater">Plus tard</button></div></div><div id="main"><div class="Body"><div class="PageHead"><span class="Eyebrow">Tableau de bord</span><h1 class="MainTitle">Structure ton audit <em>UX</em></h1><p class="MainDesc">Un tableau de bord pour piloter ton audit, du persona à la restitution.</p></div></div></div>
+<main class="workspace"><div class="BkBar Hidden" id="bkbar" role="status"><p id="bktxt"></p><div class="BkAct"><button class="BtnSolid sm" data-m="jsonx">Sauvegarder maintenant</button><button class="Ghost" data-m="bklater">Plus tard</button></div></div><div id="main"><div class="Body"><div class="PageHead"><span class="Eyebrow">Tableau de bord</span><h1 class="MainTitle">Structurez votre audit <em>UX</em></h1><p class="MainDesc">Un tableau de bord pour piloter votre audit, du persona à la restitution.</p></div></div></div>
 <footer class="SiteFoot"><a href="https://lennouille.fr/" target="_blank" rel="noopener">lennouille.fr</a><nav aria-label="Autres outils Lennouille"><a href="https://simu.lennouille.fr/" target="_blank" rel="noopener">Simulateur</a><a href="https://outils.lennouille.fr/" target="_blank" rel="noopener">Atelier</a></nav></footer></main>
 </div>
 <dialog id="ex" class="Modal" aria-labelledby="ext"><div class="ExHd"><div><span class="Eyebrow">Export</span><h2 id="ext">Exporter l’audit</h2></div><button class="Ghost" data-x="cancel" aria-label="Fermer">×</button></div>
-<p class="MainDesc">Coche les éléments à inclure dans l’export.</p>
+<p class="MainDesc">Cochez les éléments à inclure dans l’export.</p>
 <div class="ExBar"><button class="Ghost" id="exall" data-x="all">Tout sélectionner</button><span id="exn"></span></div>
 <fieldset class="ExOr ExFm"><legend>Format de papier (PDF)</legend><label class="ck"><input type="radio" name="fm" value="A3"><span>A3<small>297 × 420 mm</small></span></label><label class="ck"><input type="radio" name="fm" value="A4" checked><span>A4<small>210 × 297 mm</small></span></label><label class="ck"><input type="radio" name="fm" value="A5"><span>A5<small>148 × 210 mm</small></span></label></fieldset>
 <fieldset class="ExOr"><legend>Orientation (PDF)</legend><label class="ck"><input type="radio" name="or" value="p" checked><i class="Pg" aria-hidden="true"></i><span>Portrait</span></label><label class="ck"><input type="radio" name="or" value="l"><i class="Pg l" aria-hidden="true"></i><span>Paysage</span></label></fieldset>
 <div id="exb"></div>
 <div class="ExFt"><button class="Ghost" data-x="cancel">Annuler</button><button class="Ghost" data-xr="csv">CSV des constats et actions</button><button class="Ghost" data-xr="html">Rapport HTML</button><button class="BtnSolid" id="exgo" data-x="go">Générer le PDF</button></div></dialog>
 <dialog id="mgr" class="Modal" aria-labelledby="mgrt"><div class="ExHd"><div><span class="Eyebrow">Sauvegardes</span><h2 id="mgrt">Mes audits</h2></div><button class="Ghost" data-m="close" aria-label="Fermer">×</button></div>
-<p class="MainDesc">Tes audits sont enregistrés dans ce navigateur. Exporte un fichier .json pour les sauvegarder ou les transférer.</p>
+<p class="MainDesc">Vos audits sont enregistrés dans ce navigateur. Exportez un fichier .json pour les sauvegarder ou les transférer.</p>
 <div id="mgrb" class="AudList"></div><p id="mgrm" class="AudInfo" role="status"></p><p id="mgre" class="AudErr" role="alert"></p>
 <div class="ExFt"><button class="Ghost" data-m="import">Importer un fichier .json</button><button class="BtnSolid" data-m="new">Nouvel audit</button></div>
 <input type="file" id="impf" accept=".json,application/json" hidden></dialog>
@@ -70,8 +69,8 @@
 <p class="MainDesc" id="mrgf"></p>
 <div class="MrgOpts">
 <label class="ck"><input type="radio" name="mrgm" value="new" checked><span><b>Créer un nouvel audit</b><small>L’audit ouvert n’est pas modifié.</small></span></label>
-<label class="ck"><input type="radio" name="mrgm" value="fill"><span><b>Fusionner dans <i id="mrgcur"></i> : compléter</b><small>Ajoute ce qui manque, sans rien écraser.</small></span></label>
-<label class="ck"><input type="radio" name="mrgm" value="replace"><span><b>Fusionner : remplacer</b><small>Ajoute ce qui manque et remplace les champs différents par ceux du fichier.</small></span></label>
+<label class="ck"><input type="radio" name="mrgm" value="fill"><span><b>Fusionner dans <i id="mrgcur"></i> : compléter</b><small>Ajoutez ce qui manque, sans rien écraser.</small></span></label>
+<label class="ck"><input type="radio" name="mrgm" value="replace"><span><b>Fusionner : remplacer</b><small>Ajoutez ce qui manque et remplace les champs différents par ceux du fichier.</small></span></label>
 </div>
 <div class="ExFt"><button class="Ghost" data-m="mrgx">Annuler</button><button class="BtnSolid" data-m="mrgok">Importer</button></div></dialog>
 <script src="marque.js"></script>
