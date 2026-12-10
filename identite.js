@@ -1,24 +1,21 @@
 (()=>{
 window.PG=window.PG||{};
 
-/* ---------- Réglages ---------- */
-const MAX_FILE=5*1024*1024;            // poids maximal du fichier envoyé
-const MAX_SRC=1500000;                 // poids maximal de la copie conservée dans l’audit (caractères)
+const MAX_FILE=5*1024*1024;
+const MAX_SRC=1500000;
 const BGS=[['Blanc','#FFFFFF'],['Gris clair','#E4E4E0'],['Noir','#0A0A0A']];
 const SIZES=[16,32,64];
-const BLURS=[['Flou léger',1],['Flou moyen',2],['Flou fort',4]];   // écart-type (px) sur un logo de 100 px
-const BLUR_CSS=[.625,1.25,2.5];                                    // même flou en % de la largeur de la vignette
-// Machado, Oliveira et Fernandes (2009), sévérité 1.0, appliqué en RVB linéaire
+const BLURS=[['Flou léger',1],['Flou moyen',2],['Flou fort',4]];
+const BLUR_CSS=[.625,1.25,2.5];
 const CVD=[
  ['Protanopie',[.152286,1.052583,-.204868,.114503,.786281,.099216,-.003882,-.048116,1.051998]],
  ['Deutéranopie',[.367322,.860646,-.227968,.280085,.672501,.047413,-.011820,.042940,.968881]],
  ['Tritanopie',[1.255528,-.076749,-.178779,-.078411,.930809,.147602,.004733,.691367,.303900]]];
-const T_BG=80, T_BG_LOW=50;            // % du logo à 3:1 : suffisant / partiel / insuffisant
-const T_FID_OK=.9, T_FID_LOW=.75;      // fidélité à l’original en petite taille
-const T_BL_OK=.6, T_BL_LOW=.3;         // contraste restant après flou
-const CONF_ORIG=25, CONF_SIM=12;       // ΔE : couleurs distinctes à l’origine / confondues en simulation
+const T_BG=80, T_BG_LOW=50;
+const T_FID_OK=.9, T_FID_LOW=.75;
+const T_BL_OK=.6, T_BL_LOW=.3;
+const CONF_ORIG=25, CONF_SIM=12;
 
-/* ---------- Couleur ---------- */
 const LIN=Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});
 const toS=v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))};
 const lum=(r,g,b)=>.2126*LIN[r]+.7152*LIN[g]+.0722*LIN[b];
@@ -29,7 +26,6 @@ const hex=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').t
 const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const simRGB=(m,r,g,b)=>{const R=LIN[r],G=LIN[g],B=LIN[b];return[toS(m[0]*R+m[1]*G+m[2]*B),toS(m[3]*R+m[4]*G+m[5]*B),toS(m[6]*R+m[7]*G+m[8]*B)]};
 
-/* ---------- Canvas ---------- */
 function draw(img,size,fill){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d',{willReadFrequently:true});
  if(fill){x.fillStyle=fill;x.fillRect(0,0,size,size)}
  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(size/w,size/h),dw=w*k,dh=h*k;
@@ -41,7 +37,6 @@ function blur(a,n,s){const r=Math.ceil(s*3),k=[];let t=0;for(let i=-r;i<=r;i++){
  const pass=(src,hz)=>{const o=new Float32Array(src.length);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let i=-r;i<=r;i++){const xx=hz?Math.min(n-1,Math.max(0,x+i)):x,yy=hz?y:Math.min(n-1,Math.max(0,y+i));v+=src[yy*n+xx]*k[i+r]}o[y*n+x]=v}return o};
  return pass(pass(a,true),false)}
 
-/* ---------- Les 4 tests ---------- */
 function testBg(img){const c=draw(img,256),d=c.getContext('2d').getImageData(0,0,256,256).data;
  return BGS.map(([n,h])=>{const[br,bgr,bb]=hex2rgb(h),Lb=lum(br,bgr,bb);let tot=0,ok=0;
   for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const a=d[i+3]/255,r=Math.round(d[i]*a+br*(1-a)),g=Math.round(d[i+1]*a+bgr*(1-a)),b=Math.round(d[i+2]*a+bb*(1-a)),L=lum(r,g,b);
@@ -63,10 +58,9 @@ function testCvd(img){const cols=dominant(img),base=draw(img,160),bd=base.getCon
   const sims=cols.map(c=>simRGB(m,...c)),conf=[];
   for(let i=0;i<cols.length;i++)for(let j=i+1;j<cols.length;j++)if(dE(lab(...cols[i]),lab(...cols[j]))>=CONF_ORIG&&dE(lab(...sims[i]),lab(...sims[j]))<CONF_SIM)conf.push([hex(...cols[i]),hex(...cols[j])]);
   return{n,img:c.toDataURL('image/png'),conf}})}
-function analyze(img){const bg=testBg(img),tile=bg[0].pct<bg[2].pct?'#0A0A0A':'#FFFFFF';   // logo clair : tests 2 à 4 sur fond sombre
+function analyze(img){const bg=testBg(img),tile=bg[0].pct<bg[2].pct?'#0A0A0A':'#FFFFFF';
  return{at:Date.now(),tile,bg,sm:testSmall(img,tile),bl:testBlur(img,tile),cv:testCvd(img),cols:dominant(img).map(c=>hex(...c))}}
 
-/* ---------- Verdicts ---------- */
 const vBg=p=>p>=T_BG?['ok','Contraste suffisant']:p>=T_BG_LOW?['mid','Contraste partiel']:['ko','Contraste insuffisant'];
 const vSm=f=>f>=T_FID_OK?['ok','Détails conservés']:f>=T_FID_LOW?['mid','Silhouette conservée, détails perdus']:['ko','Silhouette dégradée'];
 const vBl=r=>r>=T_BL_OK?['ok','Silhouette reconnaissable']:r>=T_BL_LOW?['mid','Silhouette fragile']:['ko','Silhouette qui se dissout'];
@@ -79,7 +73,6 @@ const lines=r=>{const o=[];
  r.bl.forEach(b=>{const v=vBl(b.ret);o.push([b.n,v[1]+' ('+pc(b.ret)+' du contraste conservé)',v[0]])});
  r.cv.forEach(c=>{const v=vCv(c);o.push([c.n,v[1],v[0]])});return o};
 
-/* ---------- Constats ---------- */
 function constats(){const r=res(),B=[];if(!r)return B;const ob=(t,x)=>B.push({t,x:'Observation : '+x+' (analyse automatique).'});
  r.bg.forEach(b=>{if(b.pct<T_BG)ob('Logo peu lisible sur fond '+b.n.toLowerCase(),'seuls '+b.pct+' % du logo atteignent un contraste de 3:1 sur fond '+b.n.toLowerCase())});
  r.sm.forEach(s=>{if(s.px<=32&&s.fid<T_FID_LOW)ob('Logo illisible en très petite taille','à '+s.px+' px (favicon, signature d’e-mail), le rendu ne conserve que '+pc(s.fid)+' de l’original')});
@@ -87,14 +80,12 @@ function constats(){const r=res(),B=[];if(!r)return B;const ob=(t,x)=>B.push({t,
  r.cv.forEach(c=>{if(c.conf.length)ob('Logo ambigu en cas de daltonisme ('+c.n.toLowerCase()+')','les couleurs '+c.conf.slice(0,3).map(p=>p[0]+' et '+p[1]).join(', ')+' deviennent difficiles à distinguer')});
  return B}
 
-/* ---------- État ---------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st=()=>S.idn&&typeof S.idn=='object'&&!Array.isArray(S.idn)?S.idn:(S.idn={});
 const res=()=>{const i=S.idn;return i&&i.src&&i.res&&Array.isArray(i.res.bg)&&Array.isArray(i.res.cv)?i.res:null};
 function fix(){st();if(S.ex&&!S.exi){S.exi=1;if(!S.ex.includes('idn'))S.ex.push('idn')}}
 const kb=n=>n<1024*1024?Math.max(1,Math.round(n/1024))+' Ko':(n/1024/1024).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo';
 
-/* ---------- Lecture du fichier ---------- */
 const kindOf=f=>{const n=(f.name||'').toLowerCase(),t=f.type||'';
  if(t=='image/svg+xml'||/\.svg$/.test(n))return'svg';if(t=='image/png'||/\.png$/.test(n))return'png';
  if(t=='image/jpeg'||/\.jpe?g$/.test(n))return'jpg';if(t=='image/webp'||/\.webp$/.test(n))return'webp';return''};
@@ -126,7 +117,6 @@ async function onFile(f){const er=document.getElementById('idnErr'),sg=document.
   save();show(cur,1)}
  catch(x){say('');if(er)er.textContent=(x&&x.message)||'Analyse impossible.'}}
 
-/* ---------- Page ---------- */
 const fig=(tile,label,v,tileCls,style)=>`<figure class="IdFig"><div class="IdTile${tileCls?' '+tileCls:''}"${style?` style="${style}"`:''}>${tile}</div><figcaption><b>${esc(label)}</b><span class="IdV ${v[0]}"><i aria-hidden="true">${ICO[v[0]]}</i><span>${esc(v[1])}</span></span></figcaption></figure>`;
 function drop(){const i=st(),has=!!i.src;
  return `<div class="card"><h3>Votre logo</h3>${has?`<div class="IdFile"><div class="IdThumb"><img src="${i.src}" alt="Aperçu du logo envoyé"></div><div class="IdMeta"><b>${esc(i.name)}</b><small>${esc(String(i.kind).toUpperCase())} · ${i.w} × ${i.h} px · ${kb(i.bytes||0)}</small><div class="Acts"><label class="Ghost IdPick">Remplacer le logo<input type="file" id="idnF" accept=".svg,.jpg,.jpeg,.png,.webp,image/svg+xml,image/jpeg,image/png,image/webp"></label><button class="Ghost" data-idn="del">Retirer le logo</button></div></div></div>`
@@ -147,14 +137,12 @@ function page(){const r=res();
  `${drop()}${r?summary(r)+tests(r):`<div class="card"><p class="Empty">Les résultats des quatre tests apparaîtront ici dès que le logo sera envoyé.</p></div>`}
  <div class="card"><h3>Remarques</h3>${L('Observations sur l’identité visuelle',T('idn.x','Usage du logo, versions disponibles, zone de protection…',3))}</div>`)}
 
-/* ---------- Rapport ---------- */
 function html(){const r=res();if(!r)return '';const i=st();
  return `<section class="rp-sec">${hd('idn')}<p><img src="${i.src}" alt="Logo audité" style="max-height:96px;max-width:100%"></p><p class="rp-note">${esc(i.name)} · ${i.w} × ${i.h} px</p><div class="scr"><table class="tb"><thead><tr><th>Test</th><th>Résultat</th></tr></thead><tbody>${lines(r).map(l=>`<tr><td>${esc(l[0])}</td><td>${ICO[l[2]]} ${esc(l[1])}</td></tr>`).join('')}</tbody></table></div>${(i.x||'').trim()?`<p class="rp-note">${esc(i.x)}</p>`:''}</section>`}
 function pdf(c){const{sect,need,tx,table,empty,M}=c,r=res();sect('idn','Audit d’identité');if(!r){empty('Aucun logo analysé.');return}
  need(30);tx(String(st().name||'')+' · '+st().w+' × '+st().h+' px',M,c.y+10,9,{c:c.C.lt});c.y+=26;
  table(['Test','Résultat'],lines(r).map(l=>[l[0],ICO[l[2]]+' '+l[1]]),{w:[130,c.CW-130]})}
 
-/* ---------- Événements ---------- */
 document.addEventListener('change',e=>{if(e.target&&e.target.id=='idnF'){const f=e.target.files&&e.target.files[0];e.target.value='';onFile(f)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-idn]');if(!b)return;const a=b.dataset.idn;
  if(a=='del'){const x=st().x;S.idn=x?{x}:{};save();return show(cur,1)}

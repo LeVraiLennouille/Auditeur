@@ -145,7 +145,6 @@ if(!rOK)B.push({t:'robots.txt introuvable',x:'Observation : '+o+'/robots.txt ne 
 if(!sOK)B.push({t:'Sitemap introuvable',x:'Observation : aucun sitemap détecté (/sitemap.xml ou ligne Sitemap du robots.txt) (analyse automatique).'});
 return{F,B,note:'robots.txt '+(rOK?'✓':'✗')+', sitemap '+(sOK?'✓':'✗')}}
 
-
 async function getRaw(url,proxy,ok){
 try{const{r,tx}=await fj(url,{},25000);if(r.ok&&ok(tx))return tx;if(!r.ok)throw new Error('répond '+r.status)}catch(e){if(/répond/.test(e.message))throw e}
 if(!proxy)throw new Error('lecture directe bloquée (CORS) : active le relais public');
