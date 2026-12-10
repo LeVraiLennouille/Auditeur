@@ -1,5 +1,8 @@
 # Journal des changements
 
+## alpha — 2026-12-07
+- Ajout de la cinquième app, Rédaction : même base commune, composants propres dans la partie 2, couleurs des couches éditoriales (ton, SEO, AEO, GEO) définies par thème avec un libellé en plus de la couleur.
+
 ## alpha — 2026-12-05
 - Ajout des trois couches de tokens (primitives, sémantiques, composants) dans la partie 1 de chaque `style.css` ; anciens noms conservés comme alias.
 - Échelles fermées : espacement (4 à 96 px), rayons, tailles de texte (10 niveaux), mouvement, z-index, tailles de cible.

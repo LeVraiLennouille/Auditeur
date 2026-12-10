@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Vérifie que la partie 1 (base commune) est identique dans les quatre style.css.
-Usage : depuis le dossier qui contient les quatre apps : python3 Audits/design-system/check-base.py"""
+"""Vérifie que la partie 1 (base commune) est identique dans les cinq style.css.
+Usage : depuis le dossier qui contient les cinq apps : python3 Audits/design-system/check-base.py"""
 import hashlib, sys
 A, B = ">>>>>>>>>> PARTIE 1 — BASE COMMUNE (début)", "<<<<<<<<<< PARTIE 1 — BASE COMMUNE (fin)"
-paths = sys.argv[1:] or ["Audits/style.css", "Simulateur/style.css", "Outils/style.css", "Compta/style.css"]
+paths = sys.argv[1:] or ["Audits/style.css", "Simulateur/style.css", "Outils/style.css", "Compta/style.css", "Redac/style.css"]
 h = {}
 for p in paths:
     t = open(p, encoding="utf-8").read()

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Lennouille
-description: Système de design commun aux quatre applications Lennouille (Auditeur, Simulateur, Laboratoire, Comptabilité) : bleu profond en dégradé, Syne pour les titres, Montserrat pour le texte, vouvoiement.
+description: Système de design commun aux cinq applications Lennouille (Auditeur, Simulateur, Laboratoire, Comptabilité, Rédaction) : bleu profond en dégradé, Syne pour les titres, Montserrat pour le texte, vouvoiement.
 colors:
   primary: "#0A4AB5"
   on-primary: "#FFFFFF"
@@ -102,9 +102,9 @@ components:
 
 ## Overview
 
-Famille de quatre applications web utilitaires pour un public professionnel (consultants UX, prospects qui demandent un devis, indépendants qui suivent leur comptabilité). Personnalité : précise, calme, sérieuse sans froideur. Principes : (1) une action principale par écran ; (2) le texte est toujours lisible avant d'être beau ; (3) un seul vocabulaire visuel pour les quatre apps ; (4) rien ne bouge sans raison.
+Famille de cinq applications web utilitaires pour un public professionnel (consultants UX, prospects qui demandent un devis, indépendants qui suivent leur comptabilité, rédacteurs web). Personnalité : précise, calme, sérieuse sans froideur. Principes : (1) une action principale par écran ; (2) le texte est toujours lisible avant d'être beau ; (3) un seul vocabulaire visuel pour les quatre apps ; (4) rien ne bouge sans raison.
 
-Les 4 `style.css` ont la même structure : **partie 1 = base commune, identique octet pour octet** (tokens, polices, fond, composants communs) ; **partie 2 = règles propres à l'app**. Contrôle, depuis le dossier qui contient les quatre apps : `python3 Audits/design-system/check-base.py`.
+Les 5 `style.css` ont la même structure : **partie 1 = base commune, identique octet pour octet** (tokens, polices, fond, composants communs) ; **partie 2 = règles propres à l'app**. Contrôle, depuis le dossier qui contient les cinq apps : `python3 Audits/design-system/check-base.py`.
 
 ## Colors
 
@@ -155,7 +155,7 @@ Trois tokens : `state-change` (100 ms, survol, focus), `surface-enter` (250 ms),
 
 ## Voice & Content Strategy
 
-Voix : vouvoiement dans les quatre apps (contexte professionnel et financier), registre direct, phrases courtes, verbes d'action. Décision de voix prise une fois pour toutes ; à valider par le propriétaire du produit.
+Voix : vouvoiement dans les cinq apps (contexte professionnel et financier), registre direct, phrases courtes, verbes d'action. Décision de voix prise une fois pour toutes ; à valider par le propriétaire du produit.
 
 - Casse de phrase partout ; pas de capitales de titre.
 - Boutons : verbe + objet, 1 à 3 mots (« Ajouter l'emprunt », « Exporter en PDF ») ; jamais « OK », « Valider », « Soumettre », « Suivant » seuls.
@@ -171,5 +171,5 @@ Références canoniques (chemins relatifs à ce dossier) : @components/button.ht
 ## Do's and Don'ts
 
 - À faire : une seule action principale par écran ; libellés visibles pour les icônes ; cibles d'au moins 44 px ; tokens sémantiques uniquement.
-- À faire : modifier la partie 1 d'un `style.css`, puis la recopier telle quelle dans les trois autres, puis lancer `check-base.py`.
+- À faire : modifier la partie 1 d'un `style.css`, puis la recopier telle quelle dans les quatre autres, puis lancer `check-base.py`.
 - À éviter : couleur, espacement, rayon ou durée en dur dans une règle de composant ; `!important` hors plancher d'accessibilité ; plus de deux niveaux de gravité visibles en même temps.

@@ -39,7 +39,7 @@ const DEF=()=>({p:{},a:{int:[N('')],aime:[N('')],deteste:[N('')],soc:[N('')],obj
 cx:['ADN','UX','Produits','Client ciblé','Engagement RSE'].map(c=>({c,v:{}})),
 cmp:['Nombre d’offres / catalogue','Diversification des services','Atouts stratégiques','Risques / limites','Part de marché'].map(c=>({c,v:{}})),
 au:TA('gen'),nt:{seo:[N('Vitesse et Core Web Vitals'),N('Architecture et URL'),N('Navigation à facettes')],co:[N('Stratégie Top of Funnel (inspiration)'),N('Pages destinations (Middle of Funnel)')],ux:[N('Mobile first')]},
-map:[{t:'Accueil',d:0}],q:[],pr:[],cur:'dash',tpl:'gen',sa:{},bp:{},nl:{},rp:{},kw:{},ch:{},rg:{},ra:{},sus:{},dv:{}});
+map:[{t:'Accueil',d:0}],q:[],pr:[],cur:'dash',tpl:'gen',sa:{},bp:{},nl:{},rp:{},kw:{},ch:{},rg:{},ra:{},sus:{},dv:{},idn:{}});
 const PFX='uxaudit.a.',IDX='uxaudit.v2',lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let IX=lsGet(IDX);
 if(!IX||!Array.isArray(IX.list)||!IX.list.length){const old=lsGet(KEY),id=uid();IX={cur:id,list:[{id,name:'Audit 1',c:Date.now(),u:Date.now()}]};try{if(old)localStorage.setItem(PFX+id,JSON.stringify(old));localStorage.setItem(IDX,JSON.stringify(IX))}catch(e){}}
@@ -314,7 +314,7 @@ const it=S.nt[k].filter(z=>!z.rs&&((z.x||'').trim()||evOf(z).length));if(it.leng
 if(on('bp'))BP.pdf({sect,need,tx,txc,txr,blk,hg,box,circ,ln,poly,table,empty,gc,C,G,M,CW,get y(){return y},set y(v){y=v}});
 if(on('nl'))NL.pdf({sect,need,tx,blk,hg,table,empty,M,CW,noteEv,evOf,get y(){return y},set y(v){y=v}});
 if(on('ev'))EVO.pdf({sect,need,tx,txc,txr,table,empty,M,CW,ln,poly,circ,C,get y(){return y},set y(v){y=v}});
-const PXC={sect,need,tx,txc,txr,blk,hg,box,circ,ln,poly,wd,table,notes,empty,gc,noteEv,evOf,C,G,M,CW,PW,PH,get y(){return y},set y(v){y=v}};for(const k of ['kw','ch','rg','ra','sus'])if(on(k)&&window.PG&&PG[k]&&PG[k].pdf)PG[k].pdf(PXC);
+const PXC={sect,need,tx,txc,txr,blk,hg,box,circ,ln,poly,wd,table,notes,empty,gc,noteEv,evOf,C,G,M,CW,PW,PH,get y(){return y},set y(v){y=v}};for(const k of ['kw','ch','idn','rg','ra','sus'])if(on(k)&&window.PG&&PG[k]&&PG[k].pdf)PG[k].pdf(PXC);
 if(on('prio')){sect('prio','Priorisation');const L=PRS();if(!L.length)empty('Aucune action renseignée.');else{
 const PCL={now:C.gr,next:C.bl,later:C.lt,skip:C.am,'':C.lt},QB={now:hx('E3EEFC'),next:hx('F4F8FE'),later:hx('FFFFFF'),skip:hx('FBEFE3')},SZ=Math.min(224,CW*.46),cs=SZ/4,x0=M+36,lx=x0+SZ+26,lw=M+CW-lx;
 const gr=['now','next','later','skip',''].map(p=>[p,L.filter(z=>z.ph==p)]).filter(g=>g[1].length),lh=gr.reduce((h,[p,a])=>h+20+a.reduce((s2,z)=>s2+hg(z.n+'. '+z.t,lw-8,8.5)+4,0)+8,0),H=Math.max(SZ+40,lh+4);need(H+10);
@@ -372,7 +372,7 @@ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.down
 st.textContent='PDF prêt'
 }catch(e){if(e&&e.code=='declined'){st.textContent='Export annulé';return}console.error(e);st.textContent='Échec du PDF, impression…';let ps=document.getElementById('pgstyle');if(!ps){ps=document.createElement('style');ps.id='pgstyle';document.head.appendChild(ps)}ps.textContent='@page{size:'+(S.fm||'A4')+' '+(S.or=='l'?'landscape':'portrait')+'}';print()}
 }
-const EXG=[['Rapport',[['syn','Synthèse et constats clés']]],['Analyse UX',[['persona','Persona et profil détaillé']]],['Parcours & usages',[['em','Carte d’empathie'],['uj','Parcours utilisateur'],['uf','User flow']]],['Benchmarking',[['conc','Concurrents'],['cmp','Tableau comparatif'],['swot','Matrice SWOT'],['pestel','Matrice PESTEL'],['porter','Les 5 forces de Porter'],['seo','Audit SEO'],['co','Audit Contenu'],['ux','Audit UX'],['bp','Personnalité de marque'],['nl','Heuristiques de Nielsen'],['sus','Score SUS'],['ra','Checklist RGAA'],['rg','Conformité RGPD'],['kw','Mots-clés cibles'],['ch','Palette et typographies']]],['Outils annexes',[['prio','Priorisation'],['dv','Devis'],['ev','Évolution'],['map','Sitemap'],['q','Questionnaire']]],['Synthèse automatique',[['amx','Matrice de priorisation'],['ack','Checklist des améliorations']]]];
+const EXG=[['Rapport',[['syn','Synthèse et constats clés']]],['Analyse UX',[['persona','Persona et profil détaillé']]],['Parcours & usages',[['em','Carte d’empathie'],['uj','Parcours utilisateur'],['uf','User flow']]],['Benchmarking',[['conc','Concurrents'],['cmp','Tableau comparatif'],['swot','Matrice SWOT'],['pestel','Matrice PESTEL'],['porter','Les 5 forces de Porter'],['seo','Audit SEO'],['co','Audit Contenu'],['ux','Audit UX'],['bp','Personnalité de marque'],['nl','Heuristiques de Nielsen'],['sus','Score SUS'],['ra','Checklist RGAA'],['rg','Conformité RGPD'],['kw','Mots-clés cibles'],['ch','Palette et typographies'],['idn','Audit d’identité']]],['Outils annexes',[['prio','Priorisation'],['dv','Devis'],['ev','Évolution'],['map','Sitemap'],['q','Questionnaire']]],['Synthèse automatique',[['amx','Matrice de priorisation'],['ack','Checklist des améliorations']]]];
 const EXK=EXG.flatMap(g=>g[1].map(x=>x[0])),ex=()=>S.ex||(S.ex=EXK.slice());
 function exSync(){const n=ex().length;$('#exn').textContent=n+' / '+EXK.length+' sélectionné(s)';$('#exall').textContent=n==EXK.length?'Tout désélectionner':'Tout sélectionner';$('#exgo').disabled=!n}
 function exRender(){const e=ex();$('#exb').innerHTML=EXG.map(([g,l])=>`<fieldset><legend>${g}</legend>${l.map(([k,t])=>`<label class="ck"><input type="checkbox" data-e="${k}"${e.includes(k)?' checked':''}><span>${t}</span></label>`).join('')}</fieldset>`).join('');exSync()}
@@ -423,7 +423,7 @@ const isE=v=>v===''||v==null||(Array.isArray(v)&&!v.length)||(typeof v=='object'
 const mergeAudit=(A,B,mode)=>{const st={add:0,fill:0,same:0};
 const obj=(a,b)=>{if(!b||typeof b!='object')return;for(const k in b){const x=a[k],y=b[k];if(y&&typeof y=='object'&&!Array.isArray(y)){if(!x||typeof x!='object'||Array.isArray(x))a[k]={};obj(a[k],y)}else if(isE(y)){}else if(isE(x)){a[k]=y;st.fill++}else if(JSON.stringify(x)==JSON.stringify(y))st.same++;else if(mode=='replace'){a[k]=y;st.fill++}}};
 const list=(a,b,key)=>{const have=new Set(a.map(x=>nz(key(x))).filter(Boolean));arr(b).forEach(y=>{const k=nz(key(y));if(!k)return;if(have.has(k))st.same++;else{a.push(y);have.add(k);st.add++}})};
-['p','site','sw','pe','pt','bp','nl','rp','kw','ch','rg','ra','sus','dv'].forEach(k=>obj(A[k],B[k]));
+['p','site','sw','pe','pt','bp','nl','rp','kw','ch','idn','rg','ra','sus','dv'].forEach(k=>obj(A[k],B[k]));
 Object.values(window.PG||{}).forEach(v=>v.merge&&v.merge(A,B,st));
 arr(B.nl&&B.nl.items).forEach((y,i)=>{const x=((A.nl||{}).items||[])[i];if(!x||!y)return;obj(x,{s:y.s,n:y.n});arr(y.ev).forEach(e=>{x.ev=arr(x.ev);if(x.ev.length<EVM&&!x.ev.some(z=>JSON.stringify(z)==JSON.stringify(e))){x.ev.push(e);st.add++}})});
 ['a','nt'].forEach(g=>{for(const k in (B[g]||{})){A[g][k]=arr(A[g][k]).filter(x=>nz(x.t)||nz(x.x));list(A[g][k],B[g][k],x=>x.t+'|'+x.x);if(!A[g][k].length)A[g][k]=[N('')]}});
