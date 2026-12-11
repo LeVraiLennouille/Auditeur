@@ -16,7 +16,7 @@ const pth=u=>{try{const x=new URL(u);return x.pathname+(x.search||'')}catch(e){r
 const items=()=>S.kw.items.filter(x=>x.u.trim()&&x.k.trim());
 const res=()=>S.kw.res&&Array.isArray(S.kw.res.rows)?S.kw.res:null;
 function resolve(u){u=u.trim();if(/^https?:\/\//i.test(u)||/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return SEOA.norm(u);const b=SEOA.norm(S.site.u);if(!b)return '';try{return new URL(u.startsWith('/')?u:'/'+u,b).href}catch(e){return ''}}
-async function run(btn){const er=document.getElementById('kwErr'),it=items();if(er)er.textContent='';if(!it.length){if(er)er.textContent='Ajoutez au moins une page avec son mot-clé.';return}
+async function run(btn){const er=document.getElementById('kwErr'),it=items();if(er)er.textContent='';if(!it.length){if(er)er.textContent='Ajoute au moins une page avec son mot-clé.';return}
 const proxy=SEOA.proxy();btn.disabled=true;const old=btn.textContent;const cache={},rows=[];let done=0;
 const load=async u=>cache[u]||(cache[u]=SEOA.analyze(await SEOA.getHTML(u,proxy),u));
 for(const x of it){btn.textContent='Analyse '+(++done)+' / '+it.length+'…';const u=resolve(x.u);if(!u){rows.push({u:x.u,k:x.k,err:'URL non résolue : renseigne l’URL du site audité'});continue}
@@ -27,7 +27,7 @@ function manques(){const B=[];(res()?res().rows:[]).forEach(r=>{if(r.err)return;
 B.push({t:'Mot-clé cible mal placé : « '+r.k+' »',x:'Observation : « '+r.k+' » est absent de : '+no.join(', ')+' ('+pth(r.u)+')'+(ok.length?'. Présent dans : '+ok.join(', '):'')+' (analyse automatique).'})});return B}
 function page(){const it=S.kw.items,r=res(),cmpOn=S.kw.cmp=='1';
 const SY=v=>`<span class="KwS ${v}" aria-label="${TXT[v]}">${SYM[v]}</span>`;
-return sec('Mots-clés cibles','Saisissez le mot-clé visé pour chaque page : l’outil vérifie où il apparaît (title, H1, URL, meta, début du texte, alt, sous-titres) et compare les expressions fréquentes avec celles des concurrents.',
+return sec('Mots-clés cibles','Saisis le mot-clé visé pour chaque page : l’outil vérifie où il apparaît (title, H1, URL, meta, début du texte, alt, sous-titres) et compare les expressions fréquentes avec celles des concurrents.',
 `<div class="card"><h3>Pages et mots-clés visés</h3><div class="KwRows">${it.map((x,i)=>`<div class="KwRow">${L('Page',I('kw.items.'+i+'.u','/page ou https://…'))}${L('Mot-clé visé',I('kw.items.'+i+'.k','ex. webdesigner poitiers'))}<button class="Ghost sm" data-kwa="del:${i}" aria-label="Supprimer la ligne ${i+1}"${it.length>1?'':' disabled'}>×</button></div>`).join('')}</div><div class="Acts"><button class="Ghost" data-kwa="add">Ajouter une page</button></div>
 <label class="ck"><input type="checkbox" data-kwc${cmpOn?' checked':''}><span>Comparer aux concurrents<small>Lit la page d’accueil de chaque concurrent saisi (4 au maximum)</small></span></label>
 <div class="Acts"><button class="BtnSolid" data-kwa="run">Analyser les pages</button></div><p class="AudErr" id="kwErr" role="alert"></p></div>

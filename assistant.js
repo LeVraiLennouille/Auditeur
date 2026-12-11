@@ -8,7 +8,7 @@ const T=[
  {name:'ouvrir_section',description:'Affiche une section de l’outil.',parameters:{type:'OBJECT',properties:{id:{type:'STRING',enum:Object.keys(SECS)}},required:['id']}},
  {name:'lire',description:'Lit une valeur de l’audit. Sans chemin : liste les clés principales.',parameters:{type:'OBJECT',properties:{chemin:{type:'STRING'}}}},
  {name:'ecrire',description:'Écrit une valeur à un chemin (texte, ou JSON pour un objet/tableau).',parameters:{type:'OBJECT',properties:{chemin:{type:'STRING'},valeur:{type:'STRING'}},required:['chemin','valeur']}},
- {name:'ajouter',description:'Ajoutez un élément (JSON) à la fin d’un tableau.',parameters:{type:'OBJECT',properties:{chemin:{type:'STRING'},element:{type:'STRING'}},required:['chemin','element']}},
+ {name:'ajouter',description:'Ajoute un élément (JSON) à la fin d’un tableau.',parameters:{type:'OBJECT',properties:{chemin:{type:'STRING'},element:{type:'STRING'}},required:['chemin','element']}},
  {name:'supprimer',description:'Supprime l’élément d’indice donné d’un tableau.',parameters:{type:'OBJECT',properties:{chemin:{type:'STRING'},indice:{type:'INTEGER'}},required:['chemin','indice']}},
  {name:'lancer',description:'Lance une analyse automatique : analyse_seo (SEO, RGAA, RGPD de la page), charte, mots_cles, priorisation (importe les constats et estime impact/effort).',parameters:{type:'OBJECT',properties:{action:{type:'STRING',enum:['analyse_seo','charte','mots_cles','priorisation']}},required:['action']}},
  {name:'regenerer',description:'Régénère une partie avec Gemini à partir de la page du site : users (persona, empathie, parcours, flow), market (concurrents, SWOT, PESTEL, Porter, comparatifs), audit (grilles, constats, Nielsen, marque, sitemap, questionnaire). Remplace le contenu existant de ces parties.',parameters:{type:'OBJECT',properties:{partie:{type:'STRING',enum:['users','market','audit']}},required:['partie']}},
@@ -55,11 +55,11 @@ root.innerHTML=`<button type="button" class="AsBtn" aria-expanded="false" aria-c
 <section class="AsPanel" id="asPanel" role="dialog" aria-label="Assistant IA" hidden>
 <header><strong>Assistant IA</strong><button type="button" class="AsX" aria-label="Fermer l’assistant">×</button></header>
 <div class="AsMsgs" aria-live="polite"></div>
-<form class="AsForm"><label for="asIn" class="sr">Votre demande</label><textarea id="asIn" rows="2" placeholder="Ex. : remplis tout l’audit, réécris le SWOT, ouvre le rapport…"></textarea><button class="AsSend" type="submit">Envoyer</button></form></section>`;
+<form class="AsForm"><label for="asIn" class="sr">Ta demande</label><textarea id="asIn" rows="2" placeholder="Ex. : remplis tout l’audit, réécris le SWOT, ouvre le rapport…"></textarea><button class="AsSend" type="submit">Envoyer</button></form></section>`;
 document.body.appendChild(root);
 const btn=$a('.AsBtn'),pan=$a('.AsPanel'),box=$a('.AsMsgs'),inp=$a('#asIn');
 const say=(t,c)=>{const d=document.createElement('p');d.className='AsM '+c;d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d};
-const toggle=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){if(!box.children.length)say('Bonjour. Dites-moi ce que vous voulez faire : remplir ou régénérer une partie, modifier un champ, lancer une analyse, ouvrir une section ou répondre à une question sur l’audit.','bot');inp.focus()}else btn.focus()};
+const toggle=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){if(!box.children.length)say('Bonjour. Dis-moi ce que tu veux faire : remplir ou régénérer une partie, modifier un champ, lancer une analyse, ouvrir une section ou répondre à une question sur l’audit.','bot');inp.focus()}else btn.focus()};
 btn.onclick=()=>toggle(pan.hidden);$a('.AsX').onclick=()=>toggle(0);
 pan.addEventListener('keydown',e=>{if(e.key=='Escape')toggle(0)});
 inp.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$a('.AsForm').requestSubmit()}});
@@ -79,9 +79,9 @@ $a('.AsForm').addEventListener('submit',async e=>{
       const res=[];
       for(const p of fc){w.textContent=(tx?tx+'\n':'')+'→ '+p.functionCall.name.replace(/_/g,' ')+'…';res.push({functionResponse:{name:p.functionCall.name,response:await exec(p.functionCall.name,p.functionCall.args)}})}
       H.push({role:'user',parts:res});
-      if(i==9)w.textContent='Je m’arrête après 10 actions : redites-moi si vous voulez continuer.';
+      if(i==9)w.textContent='Je m’arrête après 10 actions : redites-moi si tu veux continuer.';
     }
-  }catch(err){w.textContent='Je n’ai pas pu terminer : '+((err&&err.message)||'échec')+'. Réessayez.';w.classList.add('err');H=keep}
+  }catch(err){w.textContent='Je n’ai pas pu terminer : '+((err&&err.message)||'échec')+'. Réessaie.';w.classList.add('err');H=keep}
   if(dirty){save();show(cur,1);dirty=0}
   busy=0;$a('.AsSend').disabled=false;box.scrollTop=box.scrollHeight;inp.focus();
 });
